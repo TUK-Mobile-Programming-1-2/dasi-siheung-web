@@ -8,3 +8,4 @@ dist/
 !.env.example
 *.local
 .playwright-mcp/
+.mcp.json

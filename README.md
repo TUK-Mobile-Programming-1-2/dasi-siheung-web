@@ -75,7 +75,7 @@ flowchart LR
     MOCK["모의 데이터 / 세션<br/>src/data.ts"]
 
     LOGIN --> API_CLIENT
-    API_CLIENT -->|실제 CORS 통신 (유일한 확정 API)| PING
+    API_CLIENT -->|실제 CORS 통신 · 유일한 확정 API| PING
     PING --> API
     LOGIN -.->|데모 인증| MOCK
     DASH --> STORE

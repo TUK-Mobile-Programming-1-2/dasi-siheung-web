@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { ServerConnection } from './ServerConnection'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { DECISIONS, filterQueue, mockApi, RECENT_REPORTS, validateReason, type Decision, type QueueItem, type QueueStatus } from './data'
+import { DECISIONS, filterQueue, mockApi, RECENT_REPORTS, REASON_MAX_LENGTH, validateReason, type Decision, type QueueItem, type QueueStatus } from './data'
 
 const DEMO_KEY = 'dasi-admin-demo'
 
@@ -49,17 +49,25 @@ function StoreProvider({ children }: { children: ReactNode }) {
   const [drafts, setDrafts] = useState<Store['drafts']>({})
   const [toastMsg, setToastMsg] = useState<string | null>(null)
 
+  const loadGeneration = useRef(0)
   const reload = useCallback(() => {
+    const generation = ++loadGeneration.current
     setLoad({ state: 'loading' })
     mockApi.listQueue().then(
       (data) => {
+        if (generation !== loadGeneration.current) return
         setItems(data)
         setLoad({ state: 'ready' })
       },
-      (e: Error) => setLoad({ state: 'error', message: e.message }),
+      (e: Error) => {
+        if (generation === loadGeneration.current) setLoad({ state: 'error', message: e.message })
+      },
     )
   }, [])
-  useEffect(reload, [reload])
+  useEffect(() => {
+    reload()
+    return () => { loadGeneration.current++ }
+  }, [reload])
 
   useEffect(() => {
     if (!toastMsg) return
@@ -181,11 +189,14 @@ function Badge({ children, warn }: { children: ReactNode; warn?: boolean }) {
 
 function Login() {
   useTitle('관리자 로그인')
+  const location = useLocation()
   const navigate = useNavigate()
   const [id, setId] = useState('')
   const [pw, setPw] = useState('')
   const [errors, setErrors] = useState<{ id?: string; pw?: string; form?: string }>({})
   const [submitting, setSubmitting] = useState(false)
+  const loginTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(loginTimer.current), [])
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -197,7 +208,8 @@ function Login() {
     if (next.id || next.pw) return
     setSubmitting(true)
     // 실제 인증 서버가 없으므로 자격 증명을 검사·저장하지 않는다.
-    setTimeout(() => {
+    clearTimeout(loginTimer.current)
+    loginTimer.current = setTimeout(() => {
       setSubmitting(false)
       setPw('')
       setErrors({ form: '관리자 인증 서버가 아직 연결되지 않았어요. 아래 데모로 둘러보기를 이용해 주세요.' })
@@ -205,7 +217,10 @@ function Login() {
   }
   const demo = () => {
     sessionStorage.setItem(DEMO_KEY, '1')
-    navigate('/dashboard')
+    const from: unknown = location.state?.from
+    const destination = typeof from === 'string' && /^\/(dashboard|reviews(?:\/[^/?#]+)?|spaces|reports|members)(?:[?#].*)?$/.test(from)
+      ? from : '/dashboard'
+    navigate(destination, { replace: true })
   }
 
   return (
@@ -219,12 +234,12 @@ function Login() {
         <p className="sub">운영 관리자 계정으로 로그인해 주세요.</p>
         <div className="field">
           <label htmlFor="login-id">아이디</label>
-          <input id="login-id" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" aria-invalid={!!errors.id} aria-describedby="id-err" />
+          <input id="login-id" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" aria-invalid={!!errors.id} aria-describedby={errors.id ? 'id-err' : undefined} />
           {errors.id && <small id="id-err" className="error">{errors.id}</small>}
         </div>
         <div className="field">
           <label htmlFor="login-pw">비밀번호</label>
-          <input id="login-pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" aria-invalid={!!errors.pw} aria-describedby="pw-err" />
+          <input id="login-pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" aria-invalid={!!errors.pw} aria-describedby={errors.pw ? 'pw-err' : undefined} />
           {errors.pw && <small id="pw-err" className="error">{errors.pw}</small>}
         </div>
         {errors.form && <p className="error" role="alert">{errors.form}</p>}
@@ -409,6 +424,11 @@ function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm, busy }:
   )
 }
 
+function ReviewRoute() {
+  const { id } = useParams()
+  return <Review key={id} />
+}
+
 function Review() {
   const { id } = useParams()
   const { items, load, drafts, resolve, saveDraft, toast } = useStore()
@@ -505,8 +525,8 @@ function Review() {
             {decision !== 'approve' && (
               <div className="field">
                 <label htmlFor="reason">처리 사유 (제공자에게 전달돼요)</label>
-                <textarea id="reason" rows={4} value={reason} maxLength={600} onChange={(e) => setReason(e.target.value)} onBlur={() => setTouched(true)}
-                  aria-invalid={touched && !!reasonError} aria-describedby="reason-err" />
+                <textarea id="reason" rows={4} value={reason} maxLength={REASON_MAX_LENGTH} onChange={(e) => setReason(e.target.value)} onBlur={() => setTouched(true)}
+                  aria-invalid={touched && !!reasonError} aria-describedby={touched && reasonError ? 'reason-err' : undefined} />
                 {touched && reasonError && <small id="reason-err" className="error">{reasonError}</small>}
               </div>
             )}
@@ -565,7 +585,7 @@ function NotFound({ inShell }: { inShell?: boolean }) {
 
 function DemoLayout() {
   const location = useLocation()
-  if (sessionStorage.getItem(DEMO_KEY) !== '1') return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (sessionStorage.getItem(DEMO_KEY) !== '1') return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
   return <StoreProvider><Shell><Outlet /></Shell></StoreProvider>
 }
 
@@ -577,7 +597,7 @@ export default function App() {
       <Route element={<DemoLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/reviews" element={<Queue />} />
-        <Route path="/reviews/:id" element={<Review />} />
+        <Route path="/reviews/:id" element={<ReviewRoute />} />
         <Route path="/spaces" element={<Pending name="공간 등록 현황" />} />
         <Route path="/reports" element={<Pending name="신고 센터" />} />
         <Route path="/members" element={<Pending name="회원 관리" />} />

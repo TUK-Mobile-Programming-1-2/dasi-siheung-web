@@ -1,17 +1,22 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
 import { ServerConnection } from './ServerConnection'
+import { pingUrl } from './systemApi'
 
 const payload = { success: true, data: { status: 'OK', serverTime: '2026-10-27T21:15:42+09:00' } }
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  sessionStorage.clear()
+})
 
 test('starts idle, checks explicitly, announces response and never grants demo/admin access', async () => {
-  sessionStorage.clear()
   const user = userEvent.setup()
   let complete!: (value: Response) => void
-  const fetcher = vi.fn(() => new Promise<Response>((resolve) => { complete = resolve }))
+  const fetcher = vi.fn<typeof fetch>(() => new Promise<Response>((resolve) => { complete = resolve }))
   vi.stubGlobal('fetch', fetcher)
   render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>)
   expect(fetcher).not.toHaveBeenCalled()
@@ -23,8 +28,13 @@ test('starts idle, checks explicitly, announces response and never grants demo/a
   expect(await screen.findByText('서버 연결 정상 · OK')).toBeInTheDocument()
   expect(screen.getByText(/연결 확인에 성공해도 실제 관리자 로그인은/)).toBeInTheDocument()
   expect(sessionStorage.getItem('dasi-admin-demo')).toBeNull()
-  expect(JSON.stringify(fetcher.mock.calls)).not.toContain('not-transmitted')
-  expect(JSON.stringify(fetcher.mock.calls)).not.toContain('some_admin')
+  expect(fetcher).toHaveBeenCalledTimes(1)
+  const [url, request] = fetcher.mock.calls[0]
+  expect(url).toBe(pingUrl())
+  expect(request?.method).toBe('GET')
+  expect(request?.body).toBeUndefined()
+  expect(request?.credentials).toBe('omit')
+  expect(request?.headers).toEqual({ Accept: 'application/json' })
   expect(screen.getByRole('heading', { name: '다시, 시흥 관리자' })).toBeInTheDocument()
 })
 
@@ -51,4 +61,27 @@ test('unmount cancels the in-flight request', async () => {
   await user.click(screen.getByRole('button', { name: '서버 연결 확인' }))
   view.unmount()
   expect(signal?.aborted).toBe(true)
+})
+
+
+test('repeated clicks keep one request in flight and expose the busy state', async () => {
+  const user = userEvent.setup()
+  let complete!: (value: Response) => void
+  const fetcher = vi.fn<typeof fetch>(() => new Promise<Response>((resolve) => { complete = resolve }))
+  vi.stubGlobal('fetch', fetcher)
+  render(<ServerConnection />)
+  const button = screen.getByRole('button', { name: '서버 연결 확인' })
+
+  await user.click(button)
+  expect(button).toBeDisabled()
+  expect(button).toHaveAttribute('aria-busy', 'true')
+  expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite')
+  await user.dblClick(button)
+  expect(fetcher).toHaveBeenCalledTimes(1)
+
+  complete(new Response(JSON.stringify(payload)))
+  expect(await screen.findByText('서버 연결 정상 · OK')).toBeInTheDocument()
+  expect(button).toBeEnabled()
+  expect(button).toHaveAttribute('aria-busy', 'false')
+  expect(fetcher).toHaveBeenCalledTimes(1)
 })

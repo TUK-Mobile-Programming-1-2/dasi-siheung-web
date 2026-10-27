@@ -5,7 +5,7 @@ export const PING_TIMEOUT_MS = 10_000
 
 export type ConnectionErrorKind = 'configuration' | 'http' | 'payload' | 'network' | 'timeout' | 'cancelled'
 export class ConnectionError extends Error {
-  constructor(public readonly kind: ConnectionErrorKind, message: string) { super(message) }
+  constructor(public readonly kind: ConnectionErrorKind, message: string) { super(message); this.name = 'ConnectionError' }
 }
 export interface SystemPing { status: 'OK'; serverTime: string }
 
@@ -20,12 +20,16 @@ export function pingUrl(base = import.meta.env.VITE_API_BASE_URL?.trim() || DEFA
 
 export async function checkSystemConnection(options: { signal?: AbortSignal; baseUrl?: string; timeoutMs?: number } = {}): Promise<SystemPing> {
   const url = pingUrl(options.baseUrl)
+  const timeoutMs = options.timeoutMs ?? PING_TIMEOUT_MS
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new ConnectionError('configuration', '연결 제한 시간은 양의 유한 숫자여야 해요.')
+  }
   const controller = new AbortController()
   let timedOut = false
   const cancel = () => controller.abort()
   if (options.signal?.aborted) throw new ConnectionError('cancelled', '연결 확인을 취소했어요.')
   options.signal?.addEventListener('abort', cancel, { once: true })
-  const timer = setTimeout(() => { timedOut = true; controller.abort() }, options.timeoutMs ?? PING_TIMEOUT_MS)
+  const timer = setTimeout(() => { timedOut = true; controller.abort() }, timeoutMs)
   try {
     const response = await fetch(url, {
       method: 'GET', credentials: 'omit', cache: 'no-store', redirect: 'error',
@@ -55,6 +59,20 @@ function isSystemPing(value: unknown): value is { success: true; data: SystemPin
   const data = value.data
   return typeof data === 'object' && data !== null && 'status' in data && data.status === 'OK'
     && 'serverTime' in data && typeof data.serverTime === 'string'
-    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(data.serverTime)
-    && Number.isFinite(Date.parse(data.serverTime))
+    && isValidServerTime(data.serverTime)
+}
+
+// RFC 3339 calendar and clock bounds; retain nanosecond fractions from the backend.
+// Leap seconds are not supported by the JavaScript clock used to display this value.
+function isValidServerTime(value: string): boolean {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](\d{2}):(\d{2}))$/.exec(value)
+  if (!parts) return false
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, zone, offsetHour, offsetMinute] = parts
+  const year = Number(yearText), month = Number(monthText), day = Number(dayText)
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  return month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth[month - 1]
+    && Number(hourText) <= 23 && Number(minuteText) <= 59 && Number(secondText) <= 59
+    && (zone === 'Z' || (Number(offsetHour) <= 23 && Number(offsetMinute) <= 59))
+    && Number.isFinite(Date.parse(value))
 }

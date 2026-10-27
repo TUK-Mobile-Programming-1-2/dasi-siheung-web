@@ -1,10 +1,25 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useNavigate } from 'react-router-dom'
 import App from './App'
 import { filterQueue, FIXTURE, mockApi, validateReason } from './data'
 
-mockApi.delay = 0
+const defaultMockDelay = mockApi.delay
+
+beforeEach(() => {
+  vi.restoreAllMocks()
+  mockApi.delay = 0
+  mockApi.setFailNextLoad(false)
+  sessionStorage.clear()
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  mockApi.delay = defaultMockDelay
+  mockApi.setFailNextLoad(false)
+  sessionStorage.clear()
+})
 
 function renderAt(path: string, demo = true) {
   sessionStorage.clear()
@@ -89,23 +104,31 @@ test('review requires reason, confirms, and removes item from queue', async () =
   expect(screen.getByRole('link', { name: /공간 검수.*11건/ })).toBeInTheDocument()
 })
 
-test('unknown routes and unknown review ids show 404', async () => {
+test('unknown routes show 404', async () => {
   renderAt('/nope')
-  expect(screen.getByText('페이지를 찾을 수 없어요.')).toBeInTheDocument()
-  renderAt('/reviews/sp-999')
-  expect(await screen.findAllByText('페이지를 찾을 수 없어요.')).not.toHaveLength(0)
+  expect(await screen.findByText('페이지를 찾을 수 없어요.')).toBeInTheDocument()
 })
 
-test('confirm dialog traps focus, Esc closes, focus returns to opener, background inert, no double submit', async () => {
+test('unknown review ids show 404', async () => {
+  renderAt('/reviews/sp-999')
+  expect(await screen.findByText('페이지를 찾을 수 없어요.')).toBeInTheDocument()
+})
+
+test('confirm dialog traps focus, Esc closes, restores focus and keeps modal outside inert background', async () => {
   const user = userEvent.setup()
-  const spy = vi.spyOn(mockApi, 'submitDecision')
+  const submitDecision = vi.spyOn(mockApi, 'submitDecision')
   renderAt('/reviews/sp-104')
   const opener = await screen.findByRole('button', { name: '공개 승인' })
   await user.click(opener)
   const dialog = screen.getByRole('dialog')
-  const [cancel, ok] = within(dialog).getAllByRole('button')
+  const cancel = within(dialog).getByRole('button', { name: '취소' })
+  const ok = within(dialog).getByRole('button', { name: '공개 승인' })
   expect(cancel).toHaveFocus()
-  expect(document.body.firstElementChild).toHaveAttribute('inert')
+  const inertBackground = opener.closest('[inert]')
+  expect(inertBackground).not.toBeNull()
+  expect(inertBackground).toHaveAttribute('inert')
+  expect(inertBackground).not.toContainElement(dialog)
+  expect(dialog.closest('[inert]')).toBeNull()
   await user.tab()
   expect(ok).toHaveFocus()
   await user.tab()
@@ -115,17 +138,31 @@ test('confirm dialog traps focus, Esc closes, focus returns to opener, backgroun
   await user.keyboard('{Escape}')
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(opener).toHaveFocus()
-  expect(document.body.firstElementChild).not.toHaveAttribute('inert')
-  expect(spy).not.toHaveBeenCalled()
+  expect(inertBackground).not.toHaveAttribute('inert')
+  expect(submitDecision).not.toHaveBeenCalled()
+})
 
-  mockApi.delay = 50
-  await user.click(opener)
-  const confirmBtn = within(screen.getByRole('dialog')).getAllByRole('button')[1]
-  await user.dblClick(confirmBtn)
+test('confirmation disables submission immediately and submits only once while pending', async () => {
+  const user = userEvent.setup()
+  let complete!: () => void
+  const pending = new Promise<void>((resolve) => { complete = resolve })
+  const submitDecision = vi.spyOn(mockApi, 'submitDecision').mockReturnValue(pending)
+  renderAt('/reviews/sp-104')
+  await user.click(await screen.findByRole('button', { name: '공개 승인' }))
+  const dialog = screen.getByRole('dialog')
+  const confirmButton = within(dialog).getByRole('button', { name: '공개 승인' })
+
+  await user.click(confirmButton)
+  expect(confirmButton).toBeDisabled()
+  expect(confirmButton).toHaveAccessibleName('처리 중…')
+  expect(within(dialog).getByRole('button', { name: '취소' })).toBeDisabled()
+  expect(submitDecision).toHaveBeenCalledExactlyOnceWith('sp-104', 'approve', '')
+
+  await user.dblClick(confirmButton)
+  expect(submitDecision).toHaveBeenCalledTimes(1)
+  await act(async () => { complete(); await pending })
   expect(await screen.findByRole('heading', { name: '공간 검수 대기' })).toBeInTheDocument()
-  expect(spy).toHaveBeenCalledTimes(1)
-  mockApi.delay = 0
-  spy.mockRestore()
+  expect(submitDecision).toHaveBeenCalledTimes(1)
 })
 
 test('nav links keep Korean names with counts; approval updates public KPI', async () => {
@@ -134,7 +171,7 @@ test('nav links keep Korean names with counts; approval updates public KPI', asy
   for (const n of ['대시보드', '공간 검수 12건', '공간 등록 현황', '신고 센터 3건', '회원 관리'])
     expect(await screen.findByRole('link', { name: n })).toHaveAttribute('title', n)
   await user.click(await screen.findByRole('button', { name: '공개 승인' }))
-  await user.click(within(screen.getByRole('dialog')).getAllByRole('button')[1])
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '공개 승인' }))
   await screen.findByRole('heading', { name: '공간 검수 대기' })
   await user.click(screen.getByRole('link', { name: '대시보드' }))
   expect(await screen.findByText('49')).toBeInTheDocument()
@@ -146,4 +183,60 @@ test('login copy does not claim enforced lockout', () => {
   renderAt('/login', false)
   expect(screen.getByText(/인증 연동 후 적용될 예정이며 이 데모에는 없어요/)).toBeInTheDocument()
   expect(screen.queryByText('비밀번호를 5번 틀리면 10분 동안 로그인할 수 없어요.', { exact: false })).toBeNull()
+})
+
+
+test('demo entry returns to the protected review URL originally requested', async () => {
+  const user = userEvent.setup()
+  renderAt('/reviews/sp-104?source=queue#details', false)
+  await user.click(await screen.findByRole('button', { name: '데모로 둘러보기' }))
+  expect(await screen.findByRole('heading', { name: FIXTURE.find((item) => item.id === 'sp-104')!.name })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '공개 승인' })).toBeInTheDocument()
+})
+
+test('login inputs describe only existing validation messages', async () => {
+  const user = userEvent.setup()
+  renderAt('/login', false)
+  const id = screen.getByLabelText('아이디')
+  const password = screen.getByLabelText('비밀번호')
+  expect(id).not.toHaveAttribute('aria-describedby')
+  expect(password).not.toHaveAttribute('aria-describedby')
+  await user.click(screen.getByRole('button', { name: '로그인' }))
+  expect(id).toHaveAccessibleDescription('아이디를 입력해 주세요.')
+  expect(password).toHaveAccessibleDescription('비밀번호를 입력해 주세요.')
+})
+
+test('review ID changes reset transient state and restore only the matching saved draft', async () => {
+  const user = userEvent.setup()
+  let navigate!: ReturnType<typeof useNavigate>
+  function NavigationProbe() {
+    navigate = useNavigate()
+    return null
+  }
+  sessionStorage.setItem('dasi-admin-demo', '1')
+  render(<MemoryRouter initialEntries={['/reviews/sp-104']}><NavigationProbe /><App /></MemoryRouter>)
+  await user.click(await screen.findByRole('radio', { name: /수정 요청/ }))
+  const reason = screen.getByLabelText(/처리 사유/)
+  expect(reason).not.toHaveAttribute('aria-describedby')
+  expect(reason).toHaveAttribute('maxlength', '500')
+  await user.click(screen.getByRole('button', { name: '수정 요청' }))
+  expect(reason).toHaveAccessibleDescription('처리 사유를 입력해 주세요.')
+  await user.type(reason, '이 공간에만 저장할 수정 요청 사유입니다.')
+  expect(reason).not.toHaveAttribute('aria-describedby')
+  await user.click(screen.getByRole('button', { name: '임시 저장' }))
+  await user.click(screen.getByRole('button', { name: '수정 요청' }))
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+  await act(async () => navigate('/reviews/sp-105'))
+  expect(await screen.findByRole('heading', { name: FIXTURE.find((item) => item.id === 'sp-105')!.name })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: /공개 승인/ })).toBeChecked()
+  await user.click(screen.getByRole('radio', { name: /수정 요청/ }))
+  expect(screen.getByLabelText(/처리 사유/)).toHaveValue('')
+  expect(screen.getByLabelText(/처리 사유/)).not.toHaveAttribute('aria-describedby')
+
+  await act(async () => navigate('/reviews/sp-104'))
+  expect(screen.getByRole('radio', { name: /수정 요청/ })).toBeChecked()
+  expect(screen.getByLabelText(/처리 사유/)).toHaveValue('이 공간에만 저장할 수정 요청 사유입니다.')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })

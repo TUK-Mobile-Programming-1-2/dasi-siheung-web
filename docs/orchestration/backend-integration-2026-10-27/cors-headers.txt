@@ -1,0 +1,16 @@
+HTTP/2 200 
+date: Tue, 27 Oct 2026 12:15:44 GMT
+content-type: application/json;charset=UTF-8
+vary: Origin
+vary: Access-Control-Request-Method
+vary: Access-Control-Request-Headers
+access-control-allow-origin: http://localhost:5173
+access-control-expose-headers: Location
+x-content-type-options: nosniff
+x-xss-protection: 0
+cache-control: no-cache, no-store, max-age=0, must-revalidate
+pragma: no-cache
+expires: 0
+strict-transport-security: max-age=15724800; includeSubDomains
+x-frame-options: DENY
+

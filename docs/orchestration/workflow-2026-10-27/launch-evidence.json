@@ -1,0 +1,30 @@
+{
+  "runId": "run_43f54188242a",
+  "taskId": "task_777c3a9a7082",
+  "dispatchId": "ctx_2a07f970d27d",
+  "terminal": "term_55eb9966-2348-4413-b340-4f5ec7942b56",
+  "launchReceipt": {
+    "requestId": "c19c684e-ea01-47da-8f92-cbf90ba8a798",
+    "requested": {
+      "agent": "codex",
+      "model": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    "effective": {
+      "agent": "codex",
+      "model": "gpt-6.1-terra",
+      "effort": "medium"
+    },
+    "turnStart": "observed"
+  },
+  "providerInternalAttestation": "not independently available",
+  "settlement": {
+    "workerDone": "succeeded",
+    "report": "review.md"
+  },
+  "cleanup": {
+    "state": "released",
+    "processAction": "closed_agent_terminal",
+    "archive": "captured"
+  }
+}

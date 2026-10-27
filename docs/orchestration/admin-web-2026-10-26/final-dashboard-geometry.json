@@ -1,0 +1,11 @@
+{
+  "id": "10ddcc2f-9da0-4950-927c-ccd647ce858f",
+  "ok": true,
+  "result": {
+    "result": "{\"width\":390,\"doc\":390,\"sidebar\":71,\"table\":{\"client\":252,\"scroll\":265}}",
+    "origin": "http://localhost:4317/dashboard"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

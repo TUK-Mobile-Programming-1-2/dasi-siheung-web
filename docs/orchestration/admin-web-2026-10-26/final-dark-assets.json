@@ -1,0 +1,11 @@
+{
+  "id": "4dabda18-808b-4515-9663-ad3589848211",
+  "ok": true,
+  "result": {
+    "result": "{\"dark\":true,\"images\":[{\"src\":\"http://localhost:4317/icons/dark/home.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/dark/shield-active.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/dark/store.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/dark/flag.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/dark/users.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/dark/logout.svg\",\"w\":18,\"h\":18,\"loaded\":true}]}",
+    "origin": "http://localhost:4317/reviews/sp-101"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

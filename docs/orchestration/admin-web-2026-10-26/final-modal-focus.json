@@ -1,0 +1,11 @@
+{
+  "id": "97e1dd48-e0dd-414b-915e-ac028c9acff8",
+  "ok": true,
+  "result": {
+    "result": "{\"tag\":\"BUTTON\",\"active\":\"취소\",\"inside\":true,\"inert\":true}",
+    "origin": "http://localhost:4317/reviews/sp-101"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

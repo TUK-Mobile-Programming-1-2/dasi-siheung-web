@@ -1,0 +1,15 @@
+{
+  "jsonValid": true,
+  "relativeLinksChecked": 6,
+  "appFilesPreserved": 48,
+  "appFilesChanged": [],
+  "refs": {
+    "main": "aa5341c18a2845daf246774e4dbf1edec20e4ae1",
+    "develop": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+    "test": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+    "feature/admin-web-initial": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+    "fix/admin-web-followup": "d02f543f07f89195a2d1963d184e1f6f737fb9b9"
+  },
+  "currentBranch": "feature/admin-web-initial",
+  "testsSkipped": "Documentation/branch-only task: validated links, JSON, refs, ownership and source preservation; app code unchanged."
+}

@@ -327,6 +327,68 @@ describe('LiveMembers integration', () => {
       expect(screen.getByText('최근 조치 완료 결과')).toBeInTheDocument()
     })
     expect(screen.getByText('2026.11.20')).toBeInTheDocument()
+    expect(screen.getByText('김제공 (#2) 회원을 7일간 이용 정지했습니다.')).toBeInTheDocument()
+  })
+
+  test('submits member unsuspend via confirmation dialog and displays result', async () => {
+    const user = userEvent.setup()
+    const server = new FakeServer()
+      .on('POST /api/v1/admin/members/2/unsuspend', json({
+        success: true,
+        data: {
+          memberId: 2,
+          name: '김제공',
+          status: 'ACTIVE',
+          suspendedUntil: null,
+        },
+      }))
+    server.install()
+
+    render(
+      <MemoryRouter>
+        <SessionProvider session={fakeSession as any}>
+          <LiveMembers />
+        </SessionProvider>
+      </MemoryRouter>,
+    )
+
+    const idInput = screen.getByLabelText('회원 ID (숫자)')
+    await user.type(idInput, '2')
+
+    await user.click(screen.getByRole('button', { name: '정지 즉시 해제' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+    })
+    expect(screen.getByText('회원 #2의 이용 정지를 해제할까요?')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '정지 해제 실행' }))
+
+    await waitFor(() => {
+      expect(screen.getByText('김제공 (#2) 회원의 정지를 해제했습니다.')).toBeInTheDocument()
+    })
+    expect(screen.getByText('최근 조치 완료 결과')).toBeInTheDocument()
+    expect(screen.getByText('정상')).toBeInTheDocument()
+  })
+
+  test('validates member ID format before submitting', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <SessionProvider session={fakeSession as any}>
+          <LiveMembers />
+        </SessionProvider>
+      </MemoryRouter>,
+    )
+
+    const idInput = screen.getByLabelText('회원 ID (숫자)')
+    await user.type(idInput, '1.5')
+    await user.click(screen.getByRole('button', { name: /이용 정지 실행/ }))
+
+    expect(screen.getByText('유효한 회원 ID를 입력해 주세요.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '정지 즉시 해제' }))
+    expect(screen.getByText('정지를 해제할 회원 ID를 입력해 주세요.')).toBeInTheDocument()
   })
 
   test('handles 409 CANNOT_SUSPEND_MEMBER gracefully', async () => {

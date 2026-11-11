@@ -376,10 +376,12 @@ describe('LiveReports integration', () => {
       cancelLogin: vi.fn(),
     }
 
+    const onInvalidate = vi.fn()
+
     render(
       <MemoryRouter>
         <SessionProvider session={fakeSession as any}>
-          <LiveReports />
+          <LiveReports onInvalidate={onInvalidate} />
         </SessionProvider>
       </MemoryRouter>,
     )
@@ -402,5 +404,6 @@ describe('LiveReports integration', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
     expect(screen.getByText('신고 조치를 완료했어요.')).toBeInTheDocument()
+    expect(onInvalidate).toHaveBeenCalledTimes(1)
   })
 })

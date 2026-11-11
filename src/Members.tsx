@@ -472,8 +472,9 @@ export function LiveMembers() {
 
   const handleSuspend = async (e: FormEvent) => {
     e.preventDefault()
-    const id = Number(inputMemberId.trim())
-    if (!id || id <= 0) {
+    const trimmed = inputMemberId.trim()
+    const id = /^[1-9]\d{0,15}$/.test(trimmed) ? Number(trimmed) : null
+    if (!id || !Number.isSafeInteger(id)) {
       setErrorMessage('유효한 회원 ID를 입력해 주세요.')
       return
     }
@@ -485,7 +486,7 @@ export function LiveMembers() {
       const api = adminEndpoints(session.request)
       const res = await api.suspendMember(id, suspendDays)
       setActionResult(res)
-      toast(`${res.name} (#{res.memberId}) 회원을 ${suspendDays}일간 이용 정지했습니다.`)
+      toast(`${res.name} (#${res.memberId}) 회원을 ${suspendDays}일간 이용 정지했습니다.`)
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 409) {
@@ -511,7 +512,7 @@ export function LiveMembers() {
       const res = await api.unsuspendMember(id)
       setActionResult(res)
       setConfirmUnsuspend(null)
-      toast(`${res.name} (#{res.memberId}) 회원의 정지를 해제했습니다.`)
+      toast(`${res.name} (#${res.memberId}) 회원의 정지를 해제했습니다.`)
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorMessage(err.message)
@@ -567,7 +568,7 @@ export function LiveMembers() {
           </div>
         )}
 
-        <form onSubmit={handleSuspend} className="lookup-form">
+        <form onSubmit={handleSuspend} className="lookup-form" noValidate>
           <div className="field-row">
             <div className="field flex-1">
               <label htmlFor="memberIdInput">회원 ID (숫자)</label>
@@ -605,9 +606,14 @@ export function LiveMembers() {
               type="button"
               className="btn secondary"
               onClick={() => {
-                const id = Number(inputMemberId.trim())
-                if (id > 0) setConfirmUnsuspend(id)
-                else setErrorMessage('정지를 해제할 회원 ID를 입력해 주세요.')
+              const trimmed = inputMemberId.trim()
+              const id = /^[1-9]\d{0,15}$/.test(trimmed) ? Number(trimmed) : null
+              if (id && Number.isSafeInteger(id)) {
+                setErrorMessage(null)
+                setConfirmUnsuspend(id)
+              } else {
+                setErrorMessage('정지를 해제할 회원 ID를 입력해 주세요.')
+              }
               }}
               disabled={busy || !inputMemberId.trim()}
             >

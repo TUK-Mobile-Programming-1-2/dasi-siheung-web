@@ -35,7 +35,7 @@ function useLoader<T>(load: (signal: AbortSignal) => Promise<T>, deps: unknown[]
 
 // ---------- 레이아웃·공용 상태 ----------
 
-interface LiveCtx {
+export interface LiveCtx {
   api: AdminEndpoints
   dashboard: Load<Dashboard>
   reloadDashboard: () => void
@@ -45,8 +45,9 @@ interface LiveCtx {
   toast: (msg: string) => void
   logout: () => void
 }
-const LiveContext = createContext<LiveCtx | null>(null)
-const useLive = () => useContext(LiveContext)!
+export const LiveContext = createContext<LiveCtx | null>(null)
+export const useLive = () => useContext(LiveContext)
+const useRequiredLive = () => useContext(LiveContext)!
 
 export function LiveLayout({ member, children }: { member: Member; children: ReactNode }) {
   const session = useSession()
@@ -86,7 +87,7 @@ function Skeleton() {
 }
 
 function ErrorCard({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const { logout } = useLive()
+  const { logout } = useRequiredLive()
   if (isForbidden(error)) {
     return (
       <div className="card state" role="alert">
@@ -155,7 +156,7 @@ function SpaceTable({ items, full }: { items: SpaceSummary[]; full?: boolean }) 
 
 export function LiveDashboard() {
   useTitle('대시보드')
-  const { api, dashboard, reloadDashboard, version } = useLive()
+  const { api, dashboard, reloadDashboard, version } = useRequiredLive()
   const preview = useLoader((signal) => api.spaces({ status: 'PENDING_REVIEW', page: 0, size: 3 }, signal), [api, version])
   return (
     <>
@@ -170,7 +171,7 @@ export function LiveDashboard() {
               <div className="card kpi"><span className="sub">검수 대기</span><b>{d.pendingReviewCount}</b><small className="sub">수정 요청 {d.spacesByStatus.REVISION_REQUESTED ?? 0} · 공개 보류 {d.spacesByStatus.ON_HOLD ?? 0}</small></div>
               <div className="card kpi"><span className="sub">공개 중인 공간</span><b>{d.spacesByStatus.PUBLISHED}</b><small className="sub">{Object.entries(d.publishedSpacesByRegion).map(([r, n]) => `${label(REGION_LABEL, r)} ${n}`).join(' · ') || '지역별 집계 없음'}</small></div>
               <div className="card kpi"><span className="sub">검토 중인 이용 신청</span><b>{d.pendingApplicationCount}</b><small className="sub">제공자 답변을 기다리는 신청</small></div>
-              <div className="card kpi"><span className="sub">처리 대기 신고</span><b className="danger">{d.pendingReportCount}</b><small className="sub">신고 센터 화면은 아직 연결 전이에요</small></div>
+              <div className="card kpi"><span className="sub">처리 대기 신고</span><b className="danger">{d.pendingReportCount}</b><small className="sub">신고 센터에서 검토 및 조치할 수 있어요</small></div>
             </section>
             <p className="caption sub">모든 수치는 서버가 집계한 값이에요. 예약 확정 수와 신고 목록은 이번 API에 없어 표시하지 않아요.</p>
             <div className="dash-grid">
@@ -213,7 +214,7 @@ const TABS: SpaceStatus[] = ['PENDING_REVIEW', 'REVISION_REQUESTED', 'ON_HOLD']
 
 export function LiveQueue() {
   useTitle('공간 검수 대기')
-  const { api, version } = useLive()
+  const { api, version } = useRequiredLive()
   const [tab, setTab] = useState<SpaceStatus>('PENDING_REVIEW')
   const [page, setPage] = useState(0)
   const { state, reload } = useLoader((signal) => api.spaces({ status: tab, page, size: QUEUE_PAGE_SIZE }, signal), [api, tab, page, version])
@@ -297,7 +298,7 @@ function submitMessage(e: unknown): { message: string; stale: boolean; refresh: 
 }
 
 function LiveReview({ id }: { id: number }) {
-  const { api, invalidate, toast } = useLive()
+  const { api, invalidate, toast } = useRequiredLive()
   const navigate = useNavigate()
   const [detail, setDetail] = useState<SpaceDetail | null>(null)
   const [loading, setLoading] = useState(true)

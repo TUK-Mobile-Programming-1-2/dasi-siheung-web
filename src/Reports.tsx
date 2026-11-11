@@ -17,6 +17,7 @@ import {
   type ReportTargetType,
 } from './adminApi'
 import { mockApi } from './data'
+import { useLive } from './Live'
 import { useSession } from './sessionContext'
 import { Badge, Icon, useTitle, useToast } from './ui'
 
@@ -695,8 +696,9 @@ export function ReportsView({
 
 // ---------- LiveReports (실서버 연동 컨테이너) ----------
 
-export function LiveReports() {
+export function LiveReports({ onInvalidate }: { onInvalidate?: () => void } = {}) {
   const session = useSession()
+  const live = useLive()
   const { toast, region } = useToast()
   const [reports, setReports] = useState<ReportItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -742,6 +744,8 @@ export function LiveReports() {
       const updated = await api.resolveReport(id, body)
       setReports((prev) => prev.map((r) => (r.id === id ? updated : r)))
       toast(body.action === 'DISMISS' ? '신고를 기각 처리했어요.' : '신고 조치를 완료했어요.')
+      live?.invalidate()
+      onInvalidate?.()
     } finally {
       setBusyId(null)
     }

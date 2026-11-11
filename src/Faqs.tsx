@@ -428,7 +428,7 @@ export function FaqsView({
         <div className="faq-list">
           {filteredFaqs.map((faq, index) => {
             const isFirst = index === 0
-            const isLast = index === faqs.length - 1
+            const isLast = index === filteredFaqs.length - 1
             return (
               <article key={faq.id} className="faq-card card">
                 <div className="faq-card-head">

@@ -156,7 +156,7 @@ export function Pending({ name }: { name: string }) {
       <header className="page-head"><h1 className="display">{name}</h1></header>
       <div className="card state">
         <p className="state-title">이 화면은 아직 구현되지 않았어요.</p>
-        <p className="sub">이번 범위는 로그인·대시보드·공간 검수만 포함해요.</p>
+        <p className="sub">공간 등록 현황 화면은 추후 연결될 예정이에요.</p>
         <Link className="btn secondary" to="/dashboard">대시보드로 가기</Link>
       </div>
     </>

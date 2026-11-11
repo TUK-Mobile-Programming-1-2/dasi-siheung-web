@@ -9,13 +9,18 @@ export class ConnectionError extends Error {
 }
 export interface SystemPing { status: 'OK'; serverTime: string }
 
-export function pingUrl(base = import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL): string {
+// Shared by the ping check and the admin API client: one validated, normalized base (no trailing slash).
+export function apiBaseUrl(base = import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL): string {
   let url: URL
   try { url = new URL(base) } catch { throw new ConnectionError('configuration', 'API 기본 주소 설정을 확인해 주세요.') }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
     throw new ConnectionError('configuration', 'API 기본 주소는 인증 정보·쿼리가 없는 HTTP(S) 주소여야 해요.')
   }
-  return `${url.href.replace(/\/+$/, '')}/api/v1/system/ping`
+  return url.href.replace(/\/+$/, '')
+}
+
+export function pingUrl(base?: string): string {
+  return `${apiBaseUrl(base)}/api/v1/system/ping`
 }
 
 export async function checkSystemConnection(options: { signal?: AbortSignal; baseUrl?: string; timeoutMs?: number } = {}): Promise<SystemPing> {

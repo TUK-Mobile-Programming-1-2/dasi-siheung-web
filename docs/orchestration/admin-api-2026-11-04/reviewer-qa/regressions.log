@@ -1,0 +1,106 @@
+
+ RUN  v5.0.5 /Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web
+
+ × docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R1: changed registered information and replaced proofs invalidate prior manual checks 247ms
+   → expected [ …(5) ] to have a length of +0 but got 5
+ × docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R2: a confirmed status conflict with a failed detail reload must keep submission locked 157ms
+   → expect(element).toBeDisabled()
+
+Received element is not disabled:
+  <button
+  class="btn primary block"
+/>
+ × docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R3: logout revokes a known rotated token from a refresh completion racing logout 1ms
+   → expected [ Array(1) ] to deep equally contain { refreshToken: 'fixture-refresh-2' }
+ ✓ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > control: unchanged content with only renewed proof URLs preserves existing checks 143ms
+ × docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R4: the detail parser accepts the nullable original filename allowed by backend storage/entity/DTO 1ms
+   → expected [Function] to not throw an error but 'ApiError: 서버 응답이 관리자 API 명세와 달라요. (pr…' was thrown
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R1: changed registered information and replaced proofs invalidate prior manual checks
+AssertionError: expected [ …(5) ] to have a length of +0 but got 5
+
+- Expected
++ Received
+
+- 0
++ 5
+
+ ❯ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx:43:90
+     41|   expect(screen.getByText('120㎡')).toBeInTheDocument()
+     42|   expect(screen.getByRole('link', { name: /새로운등기.pdf 열기/ })).toBeInThe…
+     43|   expect(screen.getAllByRole('checkbox').filter((c) => (c as HTMLInput…
+       |                                                                                          ^
+     44| })
+     45|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R2: a confirmed status conflict with a failed detail reload must keep submission locked
+Error: expect(element).toBeDisabled()
+
+Received element is not disabled:
+  <button
+  class="btn primary block"
+/>
+ ❯ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx:55:57
+     53|   await screen.findByText(/화면의 정보는 이전에 불러온 내용이에요/)
+     54|   expect(server.to(DETAIL)).toHaveLength(2)
+     55|   expect(screen.getByRole('button', { name: '공개 승인' })).toBeDisabled()
+       |                                                         ^
+     56| })
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R3: logout revokes a known rotated token from a refresh completion racing logout
+AssertionError: expected [ Array(1) ] to deep equally contain { refreshToken: 'fixture-refresh-2' }
+
+- Expected:
+{
+  "refreshToken": "fixture-refresh-2",
+}
+
++ Received:
+[
+  {
+    "refreshToken": "fixture-refresh-1",
+  },
+]
+
+ ❯ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx:87:23
+     85|   expect(await pending).toMatchObject({ kind: 'cancelled' })
+     86|   expect(session.getState()).toMatchObject({ status: 'anonymous', noti…
+     87|   expect(revocations).toContainEqual({ refreshToken: 'fixture-refresh-…
+       |                       ^
+     88| })
+     89|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R4: the detail parser accepts the nullable original filename allowed by backend storage/entity/DTO
+AssertionError: expected [Function] to not throw an error but 'ApiError: 서버 응답이 관리자 API 명세와 달라요. (pr…' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"ApiError: 서버 응답이 관리자 API 명세와 달라요. (proof.originalName)"
+
+ ❯ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx:105:53
+    103|   const nullable = clone(fx.detailPending)
+    104|   ;(nullable.data.space.proofs[0] as { originalName: string | null }).…
+    105|   expect(() => parseSpaceDetail(nullable.data)).not.toThrow()
+       |                                                     ^
+    106| })
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  11:03:44
+   Duration  1.08s (tests 54%, environment 33%, import 5%, setup 5%, transform 3%)
+

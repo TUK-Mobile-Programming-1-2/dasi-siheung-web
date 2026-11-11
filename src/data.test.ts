@@ -3,7 +3,7 @@ import { FIXTURE, REASON_MAX_LENGTH, validateReason } from './data'
 test('reason validation accepts the UI limit and rejects longer reasons', () => {
   for (const decision of ['request', 'hold'] as const) {
     expect(validateReason(decision, '가'.repeat(REASON_MAX_LENGTH))).toBeNull()
-    expect(validateReason(decision, '가'.repeat(REASON_MAX_LENGTH + 1))).toBe('사유는 500자 이내로 적어 주세요.')
+    expect(validateReason(decision, '가'.repeat(REASON_MAX_LENGTH + 1))).toBe('사유는 1000자 이내로 적어 주세요.')
   }
 })
 

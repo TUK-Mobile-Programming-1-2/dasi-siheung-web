@@ -14,9 +14,9 @@
 | 핵심 관리 업무 (P0) | 관리자 웹 책임 |
 | --- | --- |
 | 공간 검수 및 심사 | 호스트 제출 정보(위치, 면적, 대여료) 및 증빙 서류(사업자등록증, 임대차계약서 등) 교차 검증 |
-| 심사 결과 결정 | 심사 승인 / 반려 / 보류 처리 및 반려 사유(최대 500자) 입력 |
-| 공간 검수 대기열 관리 | 대기/보류 목록 실시간 검색, 상태별 필터링, 우선순위 정렬 |
-| 대시보드 통계 | 심사 대기/승인/반려 건수 및 신규 등록 요청 실시간 모니터링 |
+| 심사 결과 결정 | 공개 승인 / 수정 요청 / 공개 보류 처리. 사유는 수정 요청·공개 보류에 필수(최대 1000자), 승인은 증빙 1건 이상 + 확인 항목 5개 필수 |
+| 공간 검수 대기열 관리 | 서버 페이지네이션(page/size)과 상태별 목록(검수 대기 · 수정 요청 · 공개 보류). 서버가 키워드 검색을 지원하지 않아 검색은 제공하지 않음 |
+| 대시보드 통계 | 서버가 집계한 검수 대기·공개 공간·검토 중 신청·처리 대기 신고 수와 최근 등록 공간 |
 
 ---
 
@@ -56,41 +56,36 @@ flowchart LR
 
 ## 시스템 구성
 
-실선은 현재 코드의 실제 통신 및 저장 관계, 점선은 모의(Mock) 동작입니다.  
-관리자 웹은 백엔드의 유일한 확정 계약인 `GET /api/v1/system/ping`을 직접 호출해 연결 상태를 확인하며, 관리자 인증 및 심사 데이터는 백엔드 배포 전까지 격리된 메모리 상태로 모의 동작합니다.
+**실서버 모드**와 **데모 모드**는 서로 섞이지 않습니다. 로그인 화면에서 이메일·비밀번호로 직접 로그인하면 실서버 모드, "데모로 둘러보기"를 직접 누르면 데모 모드입니다. 실서버 호출이 실패해도 데모 데이터로 자동 대체하지 않습니다.
+
+- 계약 출처: 백엔드 컨트롤러/DTO/서비스 소스(main `57ebad8`)를 손으로 옮긴 타입과 런타임 검증입니다. 정적 `openapi3.yaml`은 ping만 있어 사용하지 않으며 **공식 생성 스키마가 아닙니다**. 출처·직렬화 규칙·픽스처는 [contract-provenance.md](docs/orchestration/admin-api-2026-11-04/contract-provenance.md).
+- 로그인 세션(액세스·리프레시 토큰)은 **이 탭의 메모리에만** 있습니다. 새로고침하면 다시 로그인해야 하며 localStorage/sessionStorage/URL/로그에 남기지 않습니다.
+- `member.role`이 `ADMIN`이 아니면 세션을 만들지 않고 방금 받은 리프레시 토큰을 폐기합니다.
 
 ```mermaid
 flowchart LR
     subgraph WEB["관리자 웹 · React 19 / TypeScript 5.9"]
         direction TB
-        LOGIN["로그인 화면<br/>ADM-00 · ServerConnection"]
-        DASH["대시보드<br/>ADM-01 · 현황 통계"]
-        QUEUE["검수 대기열<br/>ADM-04 · 목록/필터"]
-        REVIEW["검수 상세<br/>ADM-02 · 증빙/심사 모달"]
-        STORE[("인메모리 상태<br/>src/data.ts")]
-        API_CLIENT["시스템 API 클라이언트<br/>src/systemApi.ts"]
+        LOGIN["로그인<br/>ADM-00 · 이메일/비밀번호"]
+        LIVE["실서버 화면<br/>src/Live.tsx · 대시보드/대기열/검수"]
+        DEMO["데모 화면<br/>src/App.tsx · src/data.ts"]
+        SESSION["메모리 세션<br/>src/session.ts<br/>401 단일 비행 갱신 · 로그아웃 정리"]
+        CLIENT["API 클라이언트<br/>src/adminApi.ts<br/>봉투·오류·런타임 검증"]
+        SYS["핑 확인<br/>src/systemApi.ts"]
     end
-    API["Spring Boot API<br/>Cloudtype 운영 서버"]
-    PING["GET /api/v1/system/ping<br/>서버 시각·상태 핑"]
-    MOCK["모의 데이터 / 세션<br/>src/data.ts"]
+    API["Spring Boot API<br/>/api/v1/auth · /api/v1/admin"]
 
-    LOGIN --> API_CLIENT
-    API_CLIENT -->|실제 CORS 통신 · 유일한 확정 API| PING
-    PING --> API
-    LOGIN -.->|데모 인증| MOCK
-    DASH --> STORE
-    QUEUE --> STORE
-    REVIEW --> STORE
-    STORE -.->|초기화 및 목 데이터| MOCK
+    LOGIN -->|직접 로그인| SESSION
+    LIVE --> SESSION --> CLIENT -->|Bearer · HTTPS| API
+    LOGIN -->|서버 연결 확인| SYS --> API
+    LOGIN -.->|"데모로 둘러보기 (명시 선택)"| DEMO
 
     classDef web fill:#172554,stroke:#60a5fa,color:#eff6ff,stroke-width:1.5px
-    classDef data fill:#083344,stroke:#22d3ee,color:#ecfeff,stroke-width:1.5px
     classDef external fill:#052e16,stroke:#4ade80,color:#f0fdf4,stroke-width:1.5px
     classDef mock fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:5 5
-    class LOGIN,DASH,QUEUE,REVIEW web
-    class STORE,API_CLIENT data
-    class API,PING external
-    class MOCK mock
+    class LOGIN,LIVE,SESSION,CLIENT,SYS web
+    class API external
+    class DEMO mock
 ```
 
 ---
@@ -149,11 +144,15 @@ flowchart TB
 | 모듈 / 파일 | 역할 및 내용 | 주요 심볼 / 컴포넌트 |
 | --- | --- | --- |
 | `src/main.tsx` | 애플리케이션 진입점 및 React 루트 렌더링 | `createRoot` |
-| `src/App.tsx` | 전체 SPA 라우팅, 인증 가드(Protected Route), 화면 전환 및 심사 모달 | `App`, `ProtectedLayout`, `LoginView`, `DashboardView`, `QueueView`, `ReviewView` |
-| `src/ServerConnection.tsx` | 로그인 화면의 백엔드 핑 호출 UI, 로딩·재시도·KST 시각 렌더링 | `ServerConnection` |
-| `src/systemApi.ts` | 백엔드 `GET /api/v1/system/ping` 호출, 10초 타임아웃, 응답 유효성 검증 | `fetchPing`, `SystemPingEnvelope`, `SystemPingData` |
-| `src/data.ts` | 공간 검수 도메인 모델, 증빙 서류 정합성 검증 데이터, 인메모리 상태 갱신 함수 | `SpaceReviewItem`, `EvidenceDocument`, `getInitialQueue`, `updateReviewItem` |
-| `src/styles.css` | Figma v3 기반 디자인 토큰, 반응형 레이아웃, 모달, 접근성 스타일 | CSS Variables, Utility Classes |
+| `src/App.tsx` | 라우팅, 로그인(실서버), 보호 라우트(실서버 세션 또는 명시적 데모), 데모 화면 | `App`, `Login`, `Protected`, `Pick` |
+| `src/Live.tsx` | 실서버 대시보드·검수 대기열·검수 상세(증빙·체크리스트·결정 확인) | `LiveLayout`, `LiveDashboard`, `LiveQueue`, `LiveReviewRoute` |
+| `src/adminApi.ts` | 계약 타입, 런타임 검증(파서), 봉투/오류/fieldErrors, HTTP 호출, 엔드포인트 | `callApi`, `adminEndpoints`, `ApiError`, `parse*` |
+| `src/session.ts`, `src/sessionContext.tsx` | 메모리 전용 세션: 로그인·ADMIN 게이트·401 갱신(회전·단일 비행)·로그아웃·오래된 응답 폐기 | `AdminSession` |
+| `src/liveFormat.ts` | 서버 enum 한글 표기, 결정별 실제 서버 효과 문구, 시각 표시 | `STATUS_LABEL`, `DECISION_EFFECT` |
+| `src/ui.tsx` | 데모·실서버 공용 Figma UI(셸, 모달, 아이콘, 404) | `Shell`, `ConfirmDialog` |
+| `src/ServerConnection.tsx`, `src/systemApi.ts` | 공개 핑 확인 UI와 클라이언트, 공용 API 기본 주소 검증 | `ServerConnection`, `apiBaseUrl` |
+| `src/data.ts` | **데모 전용** 메모리 데이터와 사유 검증(최대 1000자) | `FIXTURE`, `mockApi`, `validateReason` |
+| `src/styles.css` | Figma v3 디자인 토큰, 반응형, 모달, 접근성 스타일 | CSS Variables |
 
 ---
 
@@ -185,40 +184,32 @@ npm ci --cache .cache/npm
 ```sh
 cp .env.example .env.local
 ```
-- 기본값: 백엔드 Cloudtype 운영 서버
+- 기본값: 백엔드 Cloudtype 운영 서버. **로그인 버튼과 검수 결정은 이 서버에 실제 요청을 보냅니다**(자동 로그인·저장된 자격 증명 없음). 로컬 검증은 계약 픽스처를 가로채는 브라우저 QA(`docs/orchestration/admin-api-2026-11-04/qa/`)를 사용하세요.
 - 로컬 백엔드를 연동하려면 `VITE_API_BASE_URL=http://localhost:8080`으로 변경합니다.
 - `VITE_*`는 브라우저 번들에 포함되는 공개 설정이므로 토큰·비밀번호를 입력하지 마세요.
 
 ### 3. 개발 서버 실행
 ```sh
 npm run dev        # http://localhost:5173
-# 모의 에러 상태 테스트: http://localhost:5173/?mock=error
+# 데모 모드 오류 상태 확인: 로그인 화면에서 데모 진입 전 http://localhost:5173/?mock=error
 ```
 
 ### 4. 테스트 및 빌드 검증
 ```sh
-npm test           # Vitest 단위·통합 테스트 실행 (72개 전체 통과)
+npm test           # Vitest 단위·통합 테스트 실행
 npm run typecheck  # TypeScript 정적 타입 검사 (tsc --noEmit)
 npm run build      # 타입 검사 + 프로덕션 빌드 (dist/ 생성)
 ```
 
 ---
 
-## 현재 상태 (2026-10-27)
+## 현재 상태 (2026-11-04)
 
-- **유일한 확정 백엔드 연동 API**: `GET /api/v1/system/ping`
-  - 로그인 화면의 "서버 연결 확인"에서 실제 운영 백엔드를 호출합니다.
-  - 응답 Envelope(`success: true`, `data.status: "OK"`, `serverTime`)와 10초 타임아웃, 네트워크/CORS 에러 핸들링을 정상 지원합니다.
-  - 서버 시각은 KST(한국 표준시)로 변환되어 표시됩니다.
-- **관리자 비즈니스 기능 (In-Memory Mock)**:
-  - 백엔드에 관리자 전용 인증 및 검수 API가 아직 배포되지 않아, 로그인 및 검수 데이터는 `src/data.ts`의 Mock 데이터 기반으로 메모리에서 안전하게 동작합니다.
-  - 새로고침 시 초기화되며, 백엔드 API 명세 추가 시 교체 가능하도록 클라이언트 구조가 분리되어 있습니다.
-- **품질 검증 통과 (72 tests)**:
-  - `src/App.test.tsx` (14 tests): 라우팅 보호, 로그인 폼 유효성, 검수 승인/반려/보류 모달 상호작용
-  - `src/data.test.ts` (15 tests): 검수 항목별 증빙 서류 매핑, ID 고유성, 통계 집계 정합성
-  - `src/ServerConnection.test.tsx` (4 tests): 서버 핑 UI, 로딩 및 재시도 상태
-  - `src/systemApi.test.ts` (39 tests): 핑 파싱, ISO8601 시각 검증, AbortController 타임아웃 및 네트워크 오류 핸들링
-  - Strict TypeScript 및 Vite 프로덕션 빌드 통과.
+- **구현**: 백엔드 소스(main `57ebad8`)의 관리자 계약에 맞춘 로그인·대시보드·서버 페이지네이션 대기열·검수 상세·결정 등록. 데모 모드는 별도로 보존.
+- **검증한 것**: 백엔드 모양의 fetch 픽스처에 대한 `npm test`(단위·통합), `npm run build`, 계약 픽스처를 가로챈 데스크톱/모바일 브라우저 흐름.
+- **검증하지 못한 것**: 실제 서버의 로그인·승인. 2026-11-04 문서화된 Cloudtype 주소가 플랫폼 HTML 404를 반환해 실서버 호출은 하지 않았습니다. **실서버 인증·검수 동작은 검증되지 않았습니다.**
+- **서버에 없어 만들지 않은 것**: 키워드 검색, '재제출' 별도 상태/건수(재제출은 서버에서 `PENDING_REVIEW`로 돌아옴), 자동 증빙 대조, 예약 확정 수·신고 목록(이번 API에 없음), 임시 저장.
+- 자세한 변경·검사 결과·제한: [implementation.md](docs/orchestration/admin-api-2026-11-04/implementation.md)
 
 ---
 

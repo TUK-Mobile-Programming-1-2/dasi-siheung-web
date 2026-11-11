@@ -30,7 +30,7 @@ export function ServerConnection() {
   return (
     <section className="card connection-card" aria-labelledby="connection-title">
       <h2 id="connection-title" className="title">백엔드 연결 확인</h2>
-      <p className="caption sub">공개된 연결 확인 API를 실제 호출해요. 관리자 인증·공간 검수 API는 아직 제공되지 않아 데모로 동작해요.</p>
+      <p className="caption sub">공개된 연결 확인 API를 실제 호출해요. 로그인이 아니며 관리자 정보는 보내지 않아요.</p>
       <code className="connection-endpoint">GET {endpoint}</code>
       <div role="status" aria-live="polite" aria-atomic="true" className="connection-status">
         {state.kind === 'idle' && <p className="sub">아직 확인하지 않았어요.</p>}
@@ -38,7 +38,7 @@ export function ServerConnection() {
         {state.kind === 'success' && <>
           <p>서버 연결 정상 · {state.data.status}</p>
           <p className="caption sub">서버 시각: <time dateTime={state.data.serverTime}>{new Date(state.data.serverTime).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} (한국 시간)</time></p>
-          <p className="caption sub">연결 확인에 성공해도 실제 관리자 로그인은 사용할 수 없어요.</p>
+          <p className="caption sub">연결 확인에 성공해도 로그인되거나 관리자 권한이 확인되지는 않아요.</p>
         </>}
         {state.kind === 'error' && <p className="error">{state.message}</p>}
       </div>

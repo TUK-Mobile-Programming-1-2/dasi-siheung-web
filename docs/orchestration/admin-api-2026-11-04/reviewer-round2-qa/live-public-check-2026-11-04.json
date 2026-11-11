@@ -1,0 +1,50 @@
+{
+  "scope": "New direct user request: read-only public live checks only; no login, refresh, logout, admin review, account creation, or production mutations",
+  "baseUrl": "https://port-0-dasi-siheung-backend-mvi7gzqc5a140e65.sel3.cloudtype.app",
+  "results": [
+    {
+      "time": "2026-11-04T02:51:45.059954+00:00",
+      "method": "GET",
+      "path": "/api/v1/system/ping",
+      "origin": null,
+      "httpStatus": 200,
+      "contentType": "application/json;charset=UTF-8",
+      "allowOrigin": null,
+      "allowCredentials": null,
+      "bodySha256": "cb4547f2f58a0cb8d77674a7420c229060e61d7e97484f4bebc52ed8a1926276",
+      "response": {
+        "success": true,
+        "data": {
+          "status": "OK",
+          "serverTime": "2026-11-04T11:51:45.056166853+09:00"
+        }
+      },
+      "contractMatches": true
+    },
+    {
+      "time": "2026-11-04T02:51:45.129446+00:00",
+      "method": "GET",
+      "path": "/api/v1/system/ping",
+      "origin": "http://localhost:5173",
+      "httpStatus": 200,
+      "contentType": "application/json;charset=UTF-8",
+      "allowOrigin": "http://localhost:5173",
+      "allowCredentials": null,
+      "bodySha256": "63472e4f3df528b3693860de0a56d7056cb7c14d480e96a7364969f6b9d01746",
+      "response": {
+        "success": true,
+        "data": {
+          "status": "OK",
+          "serverTime": "2026-11-04T11:51:45.119698862+09:00"
+        }
+      },
+      "contractMatches": true
+    },
+    {
+      "path": "/v3/api-docs",
+      "origin": null,
+      "error": "TimeoutError",
+      "detail": "The read operation timed out"
+    }
+  ]
+}

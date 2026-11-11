@@ -1,0 +1,204 @@
+
+ RUN  v5.0.5 /Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web
+
+ ✓ src/data.test.ts > reason validation accepts the UI limit and rejects longer reasons 1ms
+ ✓ src/data.test.ts > sp-101 evidence labels, counts and comparisons match submitted documents 1ms
+ ✓ src/data.test.ts > sp-102 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-103 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-104 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-105 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-106 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-107 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-108 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-109 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-110 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-111 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > sp-112 evidence labels, counts and comparisons match submitted documents 0ms
+ ✓ src/data.test.ts > lease-only fixtures use lease evidence and tenant permission 0ms
+ ✓ src/data.test.ts > registry-only fixture does not claim building-ledger checks 1ms
+ ✓ src/systemApi.test.ts > uses the verified GET contract without credentials or request body 4ms
+ ✓ src/systemApi.test.ts > normalizes configured base and rejects unsafe or malformed configuration before fetching 0ms
+ ✓ src/systemApi.test.ts > reports HTTP 401 without exposing server response contents 2ms
+ ✓ src/systemApi.test.ts > reports HTTP 403 without exposing server response contents 0ms
+ ✓ src/systemApi.test.ts > reports HTTP 404 without exposing server response contents 0ms
+ ✓ src/systemApi.test.ts > reports HTTP 503 without exposing server response contents 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":false,"error":{"message":"internal details"}} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":true,"data":null} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":true,"data":{"status":"OK"}} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":true,"data":{"serverTime":"2026-10-27T21:15:42.776479037+09:00"}} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":true,"data":{"status":"FAILED","serverTime":"2026-10-27T21:15:42.776479037+09:00"}} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":true,"data":{"status":"OK","serverTime":"invalid date"}} 0ms
+ ✓ src/systemApi.test.ts > rejects invalid response instead of showing a healthy connection: {"success":true,"data":{"status":"OK","serverTime":123}} 0ms
+ ✓ src/systemApi.test.ts > handles non-JSON and network errors 0ms
+ ✓ src/systemApi.test.ts > aborts a stalled request on timeout and clears its timer 2ms
+ ✓ src/systemApi.test.ts > caller cancellation is distinct from timeout and makes no fetch when already aborted 0ms
+ ✓ src/systemApi.test.ts > successful request clears its timeout without aborting later 1ms
+ ✓ src/systemApi.test.ts > rejects invalid timeout 0 before fetching or subscribing 1ms
+ ✓ src/systemApi.test.ts > rejects invalid timeout -1 before fetching or subscribing 0ms
+ ✓ src/systemApi.test.ts > rejects invalid timeout NaN before fetching or subscribing 0ms
+ ✓ src/systemApi.test.ts > rejects invalid timeout Infinity before fetching or subscribing 0ms
+ ✓ src/systemApi.test.ts > rejects invalid timeout -Infinity before fetching or subscribing 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-02-29T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2024-02-30T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-04-31T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 1900-02-29T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-00-01T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-13-01T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-10-00T12:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-10-27T24:00:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-10-27T12:60:00Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-10-27T12:00:60Z 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-10-27T12:00:00+24:00 0ms
+ ✓ src/systemApi.test.ts > rejects invalid calendar or clock value 2026-10-27T12:00:00+09:60 0ms
+ ✓ src/systemApi.test.ts > accepts valid leap dates, fractions and offsets: 2024-02-29T23:59:59Z 0ms
+ ✓ src/systemApi.test.ts > accepts valid leap dates, fractions and offsets: 2000-02-29T12:00:00.123456789+09:00 0ms
+ ✓ src/systemApi.test.ts > accepts valid leap dates, fractions and offsets: 2026-10-27T12:00:00-05:30 0ms
+ ✓ src/systemApi.test.ts > successful completion removes the external abort listener and clears the timer 1ms
+ ✓ src/adminApi.test.ts > request construction > login: POST JSON to the contract path with no credentials mode, no auth header and no secrets in the URL 4ms
+ ✓ src/adminApi.test.ts > request construction > endpoints send the documented paths, query and body; bearer goes in the header only 2ms
+ ✓ src/adminApi.test.ts > request construction > base URL: configuration errors are raised before any fetch 1ms
+ ✓ src/adminApi.test.ts > envelope and error handling > 400 INVALID_INPUT keeps code, status, message and fieldErrors 0ms
+ ✓ src/adminApi.test.ts > envelope and error handling > error envelope without fieldErrors (NON_EMPTY omission) yields an empty list 0ms
+ ✓ src/adminApi.test.ts > envelope and error handling > platform HTML 404 and 5xx never expose response text; 5xx on POST is outcome-unknown 0ms
+ ✓ src/adminApi.test.ts > envelope and error handling > 200 with a non-envelope body is a payload error (and outcome-unknown for POST) 0ms
+ ✓ src/adminApi.test.ts > envelope and error handling > network failure and timeout: outcome unknown only for state-changing methods 6ms
+ ✓ src/adminApi.test.ts > envelope and error handling > caller abort is reported as cancelled 0ms
+ ✓ src/adminApi.test.ts > envelope and error handling > a 2xx logout body {"success":true} is accepted when no data is expected 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > valid fixtures parse 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > null and omitted nullable fields are accepted; unknown extra fields and unknown display enums pass through 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > R4: proof originalName is nullable — null, absent and blank parse; other proof fields stay strict 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: space missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: provider null 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: status not in enum 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: id not integer 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: id as string 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: createdAt malformed 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: areaSqm string 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: proofs not array 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: proof url missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: proof size negative 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: review decision unknown 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: review checklist flag not boolean 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: review checklist missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: referenceLinks missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > detail rejects: provider email missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: PUBLISHED count missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: count negative 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: count as string 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: spacesByStatus array 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: map value not integer 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: recentSpaces missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: recent status unknown 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > dashboard rejects: generatedAt missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > token response rejects: role unknown 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > token response rejects: tokenType not Bearer 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > token response rejects: accessToken empty 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > token response rejects: refreshToken missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > token response rejects: expiresIn negative 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > token response rejects: member missing 0ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > page rejects malformed pagination metadata and bad items 1ms
+ ✓ src/adminApi.test.ts > runtime validation of backend payloads > empty page parses 0ms
+ ✓ src/adminApi.test.ts > pagination fixtures are faithful to PageQuery > size-20 fixtures: 25 records, 20 on page 0, 5 on page 1, metadata consistent 0ms
+ ✓ src/adminApi.test.ts > safeHttpUrl > keeps http(s), resolves relative storage paths against the API base, rejects other schemes 0ms
+ ✓ src/session.test.ts > login > stores the session only in memory: nothing in Web Storage, nothing logged, no auth header on login 3ms
+ ✓ src/session.test.ts > login > a non-ADMIN account is refused, never becomes a session, and its fresh refresh token is revoked 2ms
+ ✓ src/session.test.ts > login > server rejections surface as ApiError and leave the session anonymous 1ms
+ ✓ src/session.test.ts > login > a login response that arrives after cancel is discarded and its refresh token revoked (late login) 0ms
+ ✓ src/session.test.ts > login > logout while the login request is pending also cancels it 0ms
+ ✓ src/session.test.ts > refresh rotation > 401 EXPIRED_TOKEN on GET: one refresh, then one retry with the rotated token; later refreshes use the rotated refresh token 1ms
+ ✓ src/session.test.ts > refresh rotation > concurrent 401s share a single refresh (single-flight) and every request is retried with the new token 52ms
+ ✓ src/session.test.ts > refresh rotation > a request rejected with an already-rotated token retries with the new token without a second refresh 1ms
+ ✓ src/session.test.ts > refresh rotation > refresh rejected by the server ends the session with an "expired" notice and does not retry the request 0ms
+ ✓ src/session.test.ts > refresh rotation > refresh that returns a non-ADMIN member ends the session as forbidden and revokes that token 1ms
+ ✓ src/session.test.ts > refresh rotation > a refresh network failure keeps the session (the server did not reject it) and reports the error 1ms
+ ✓ src/session.test.ts > refresh rotation > a second 401 after a successful refresh ends the session instead of looping 0ms
+ ✓ src/session.test.ts > refresh rotation > an access token near expiry is refreshed before the request is sent 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > 403 on an admin endpoint is reported as access denied without refresh or retry; the session stays 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > review POST rejected by the security filter (EXPIRED_TOKEN envelope) is replayed exactly once after refresh 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > review POST with an unattributable 401 (platform HTML) is never replayed and is flagged outcome-unknown 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > review POST network failure is not retried and is outcome-unknown 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > review POST HTTP 500 is not retried and is outcome-unknown 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > review POST 2xx with unreadable body is not retried and is outcome-unknown 0ms
+ ✓ src/session.test.ts > 403 and state-changing requests > state-change conflicts (409) and validation errors (400) are returned as-is, not retried 0ms
+ ✓ src/session.test.ts > logout, cancellation and stale responses > logout ends the local session immediately, revokes the current refresh token, and in-flight requests are cancelled 0ms
+ ✓ src/session.test.ts > logout, cancellation and stale responses > a data response that arrives after logout never resolves into the page (stale session) 1ms
+ ✓ src/session.test.ts > logout, cancellation and stale responses > a slow or failing logout response cannot resurrect or alter the state; a later login starts clean 0ms
+ ✓ src/session.test.ts > logout, cancellation and stale responses > logout during a refresh drops the refreshed tokens and the retry 51ms
+ ✓ src/session.test.ts > logout, cancellation and stale responses > a new login supersedes an older pending one 0ms
+ ✓ src/session.test.ts > R3: known rotated refresh credential vs. logout > a refresh that completes while logout runs has its new refresh token revoked and is never installed 0ms
+ ✓ src/session.test.ts > R3: known rotated refresh credential vs. logout > the discarded pair cannot touch a session that starts afterwards 0ms
+ ✓ src/session.test.ts > R3: known rotated refresh credential vs. logout > the unauthorized-after-logout case for a non-ADMIN refresh result still revokes and ends the session 0ms
+ ✓ src/App.test.tsx > filterQueue and validateReason 1ms
+ ✓ src/App.test.tsx > protected routes redirect to login; login validates locally without any network call; demo entry is explicit 96ms
+ ✓ src/ServerConnection.test.tsx > starts idle, checks explicitly, announces response and never grants demo/admin access 177ms
+ ✓ src/ServerConnection.test.tsx > failed connection can be retried successfully 18ms
+ ✓ src/ServerConnection.test.tsx > unmount cancels the in-flight request 8ms
+ ✓ src/ServerConnection.test.tsx > repeated clicks keep one request in flight and expose the busy state 17ms
+ ✓ src/Live.test.tsx > login > success: posts email/password once, lands on the live dashboard, stores no secret anywhere, never enters demo 159ms
+ ✓ src/Live.test.tsx > login > visiting a protected URL first returns there after login (including detail) 93ms
+ ✓ src/App.test.tsx > queue filters, search and empty state 74ms
+ ✓ src/App.test.tsx > load error shows retry that recovers 19ms
+ ✓ src/App.test.tsx > review requires reason, confirms, and removes item from queue 138ms
+ ✓ src/App.test.tsx > unknown routes show 404 2ms
+ ✓ src/App.test.tsx > unknown review ids show 404 6ms
+ ✓ src/Live.test.tsx > login > rejected credentials show the server cause, clear the password, and stay on the login form 76ms
+ ✓ src/App.test.tsx > confirm dialog traps focus, Esc closes, restores focus and keeps modal outside inert background 38ms
+ ✓ src/App.test.tsx > confirmation disables submission immediately and submits only once while pending 41ms
+ ✓ src/App.test.tsx > nav links keep Korean names with counts; approval updates public KPI 53ms
+ ✓ src/App.test.tsx > login copy does not claim enforced lockout or an automatic demo fallback 2ms
+ ✓ src/Live.test.tsx > login > server 400 fieldErrors land on the matching inputs 72ms
+ ✓ src/Live.test.tsx > login > suspended account and non-admin accounts are refused with clear copy 94ms
+ ✓ src/App.test.tsx > demo entry returns to the protected review URL originally requested 17ms
+ ✓ src/App.test.tsx > login inputs describe only existing validation messages 9ms
+ ✓ src/App.test.tsx > review ID changes reset transient state and restore only the matching saved draft 115ms
+ ✓ src/Live.test.tsx > login > a network failure never falls back to the demo: no demo flag, no demo banner, still on login 71ms
+ ✓ src/Live.test.tsx > login > double-submitting sends one request and disables the form while pending 69ms
+ ✓ src/Live.test.tsx > login > leaving the login page while the request is pending ends the attempt without creating a session 37ms
+ ✓ src/Live.test.tsx > dashboard > shows real server counts, with nothing fabricated from demo data 82ms
+ ✓ src/Live.test.tsx > dashboard > 403 shows an access-denied state with logout, not data 72ms
+ ✓ src/Live.test.tsx > dashboard > a failed load shows the error and a retry; it never shows example data 79ms
+ ✓ src/Live.test.tsx > dashboard > 401 + failed refresh sends the user to login with an expired notice (no demo fallback) 74ms
+ ✓ src/Live.test.tsx > queue > is server-paged by status: size 20 over 25 records, page 2 holds the remaining 5, no search box, no fake totals 143ms
+ ✓ src/Live.test.tsx > queue > status tabs filter on the server and non-pending rows open read-only details 92ms
+ ✓ src/Live.test.tsx > queue > shows the empty state and the server error without a mock fallback 73ms
+ ✓ src/Live.test.tsx > queue > a late response for a tab the user already left is ignored (stale request protection) 91ms
+ ✓ src/Live.test.tsx > review detail and decision > renders server data only: registered info, provider, proofs (safe external links), reference links, history 81ms
+ ✓ src/Live.test.tsx > review detail and decision > unsafe server URLs are not rendered as links 74ms
+ ✓ src/Live.test.tsx > review detail and decision > approve needs all five human checks; the confirmation states the real server effect; body matches the contract; list and counts refresh 180ms
+ ✓ src/Live.test.tsx > review detail and decision > approving a space without proofs is blocked locally with an explanation 154ms
+ ✓ src/Live.test.tsx > review detail and decision > request-revision and hold need a reason (max 1000, no minimum); the trimmed reason and the unchecked items are sent 200ms
+ ✓ src/Live.test.tsx > review detail and decision > hold confirmation describes the hold effect 103ms
+ ✓ src/Live.test.tsx > review detail and decision > 409 state change: explains, reloads the current detail and replaces the form 124ms
+ ✓ src/Live.test.tsx > review detail and decision > 400 validation from the server is shown; the form stays editable 138ms
+ ✓ src/Live.test.tsx > review detail and decision > unknown outcome (network): never auto-retried, submit locked until the detail is refreshed 155ms
+ ✓ src/Live.test.tsx > review detail and decision > submit while an expired token is rejected by the server filter refreshes once and sends one effective review 189ms
+ ✓ src/Live.test.tsx > review detail and decision > proof URLs expire after 10 minutes: links turn into a disabled state and a refresh brings fresh ones 49ms
+ ✓ src/Live.test.tsx > review detail and decision > refreshing keeps the checks the reviewer already made 94ms
+ ✓ src/Live.test.tsx > review detail and decision > a non-numeric id is a 404 without any request; SPACE_NOT_FOUND is a 404 page 136ms
+ ✓ src/Live.test.tsx > logout and modes > logout returns to login, revokes the refresh token and a later protected visit asks to log in again 77ms
+ ✓ src/Live.test.tsx > logout and modes > demo mode makes no API call at all and is not available as a fallback inside a live session 432ms
+ ✓ src/Live.test.tsx > logout and modes > logging in live clears a leftover demo flag; the live shell has no demo banner 105ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes address clears all five checks, explains why, and re-blocks approval 268ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes area clears all five checks, explains why, and re-blocks approval 198ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes building unit clears all five checks, explains why, and re-blocks approval 195ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes building use clears all five checks, explains why, and re-blocks approval 219ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes provider identity clears all five checks, explains why, and re-blocks approval 266ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes proof replaced (new id and file) clears all five checks, explains why, and re-blocks approval 197ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes proof metadata (same id, new size) clears all five checks, explains why, and re-blocks approval 196ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes proof metadata (same id, new filename) clears all five checks, explains why, and re-blocks approval 216ms
+ ✓ src/Live.test.tsx > review corrections > R1: a refresh that changes proof removed clears all five checks, explains why, and re-blocks approval 252ms
+ ✓ src/Live.test.tsx > review corrections > R1 control: checks stay when only the signed proof URLs renew 133ms
+ ✓ src/Live.test.tsx > review corrections > R1 control: checks stay when only updatedAt and unreviewed fields change 165ms
+ ✓ src/Live.test.tsx > review corrections > R2: after a 409 whose detail reload fails, submission stays locked (and the message does not claim a reload) 258ms
+ ✓ src/Live.test.tsx > review corrections > R2: a conflict reload that succeeds still shows the explanation with the current (non-pending) state and no form 147ms
+ ✓ src/Live.test.tsx > review corrections > R2: a vanished space (SPACE_NOT_FOUND) locks submission when the reload fails and shows 404 once the reload reports it 147ms
+ ✓ src/Live.test.tsx > review corrections > R4: a proof with a null or missing filename stays reviewable with a stable visible and accessible name 130ms
+ ✓ src/Live.test.tsx > review corrections > R4: a blank (whitespace-only) filename also falls back to the proof ID 70ms
+ ✓ src/Live.test.tsx > review corrections > hold: the submitted POST body carries decision HOLD, the trimmed reason and exactly the checks the reviewer set 179ms
+
+ Test Files  7 passed (7)
+      Tests  195 passed (195)
+   Start at  11:46:39
+   Duration  7.58s (tests 67%, environment 23%, transform 4%, setup 4%, import 2%)
+

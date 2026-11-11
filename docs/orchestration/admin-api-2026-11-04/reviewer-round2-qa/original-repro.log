@@ -1,0 +1,14 @@
+
+ RUN  v5.0.5 /Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web
+
+ ✓ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R1: changed registered information and replaced proofs invalidate prior manual checks 240ms
+ ✓ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R2: a confirmed status conflict with a failed detail reload must keep submission locked 160ms
+ ✓ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R3: logout revokes a known rotated token from a refresh completion racing logout 1ms
+ ✓ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > control: unchanged content with only renewed proof URLs preserves existing checks 144ms
+ ✓ docs/orchestration/admin-api-2026-11-04/reviewer-qa/review-regressions.repro.tsx > R4: the detail parser accepts the nullable original filename allowed by backend storage/entity/DTO 0ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  11:41:45
+   Duration  927ms (tests 63%, environment 20%, transform 9%, import 5%, setup 3%)
+

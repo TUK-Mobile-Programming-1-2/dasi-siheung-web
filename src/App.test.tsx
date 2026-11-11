@@ -34,25 +34,28 @@ test('filterQueue and validateReason', () => {
   expect(filterQueue(FIXTURE, 'all', '박OO').map((i) => i.id)).toEqual(['sp-102'])
   expect(validateReason('approve', '')).toBeNull()
   expect(validateReason('hold', ' ')).toBe('처리 사유를 입력해 주세요.')
-  expect(validateReason('request', '짧음')).toBe('사유를 10자 이상 적어 주세요.')
-  expect(validateReason('request', '면적이 건축물대장과 달라요 확인 필요')).toBeNull()
+  // 서버(SpaceReviewRequest.reason)는 최소 길이 없이 최대 1000자만 제한한다.
+  expect(validateReason('request', '짧음')).toBeNull()
+  expect(validateReason('request', '가'.repeat(1001))).toBe('사유는 1000자 이내로 적어 주세요.')
 })
 
-test('protected routes redirect to login; login validates and never authenticates', async () => {
+test('protected routes redirect to login; login validates locally without any network call; demo entry is explicit', async () => {
   const user = userEvent.setup()
+  const fetcher = vi.fn()
+  vi.stubGlobal('fetch', fetcher)
   renderAt('/dashboard', false)
   expect(await screen.findByRole('heading', { name: '다시, 시흥 관리자' })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: '로그인' }))
-  expect(screen.getByText('아이디를 입력해 주세요.')).toBeInTheDocument()
+  expect(screen.getByText('이메일을 입력해 주세요.')).toBeInTheDocument()
   expect(screen.getByText('비밀번호를 입력해 주세요.')).toBeInTheDocument()
-  await user.type(screen.getByLabelText('아이디'), 'admin_siheung')
-  await user.type(screen.getByLabelText('비밀번호'), 'whatever')
-  await user.click(screen.getByRole('button', { name: '로그인' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('인증 서버가 아직 연결되지 않았어요')
+  expect(fetcher).not.toHaveBeenCalled()
   expect(sessionStorage.getItem('dasi-admin-demo')).toBeNull()
   await user.click(screen.getByRole('button', { name: '데모로 둘러보기' }))
   expect(await screen.findByRole('heading', { name: '대시보드' })).toBeInTheDocument()
+  expect(screen.getByText(/데모 모드 · 예시 데이터/)).toBeInTheDocument()
   expect(document.title).toBe('대시보드 · 다시시흥 관리자')
+  expect(fetcher).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
 })
 
 test('queue filters, search and empty state', async () => {
@@ -179,9 +182,9 @@ test('nav links keep Korean names with counts; approval updates public KPI', asy
   expect(screen.getByRole('link', { name: '공간 검수 11건' })).toBeInTheDocument()
 })
 
-test('login copy does not claim enforced lockout', () => {
+test('login copy does not claim enforced lockout or an automatic demo fallback', () => {
   renderAt('/login', false)
-  expect(screen.getByText(/인증 연동 후 적용될 예정이며 이 데모에는 없어요/)).toBeInTheDocument()
+  expect(screen.getByText(/로그인에 실패해도 자동으로 데모로 바뀌지 않아요/)).toBeInTheDocument()
   expect(screen.queryByText('비밀번호를 5번 틀리면 10분 동안 로그인할 수 없어요.', { exact: false })).toBeNull()
 })
 
@@ -197,12 +200,12 @@ test('demo entry returns to the protected review URL originally requested', asyn
 test('login inputs describe only existing validation messages', async () => {
   const user = userEvent.setup()
   renderAt('/login', false)
-  const id = screen.getByLabelText('아이디')
+  const id = screen.getByLabelText('이메일')
   const password = screen.getByLabelText('비밀번호')
   expect(id).not.toHaveAttribute('aria-describedby')
   expect(password).not.toHaveAttribute('aria-describedby')
   await user.click(screen.getByRole('button', { name: '로그인' }))
-  expect(id).toHaveAccessibleDescription('아이디를 입력해 주세요.')
+  expect(id).toHaveAccessibleDescription('이메일을 입력해 주세요.')
   expect(password).toHaveAccessibleDescription('비밀번호를 입력해 주세요.')
 })
 
@@ -218,7 +221,7 @@ test('review ID changes reset transient state and restore only the matching save
   await user.click(await screen.findByRole('radio', { name: /수정 요청/ }))
   const reason = screen.getByLabelText(/처리 사유/)
   expect(reason).not.toHaveAttribute('aria-describedby')
-  expect(reason).toHaveAttribute('maxlength', '500')
+  expect(reason).toHaveAttribute('maxlength', '1000')
   await user.click(screen.getByRole('button', { name: '수정 요청' }))
   expect(reason).toHaveAccessibleDescription('처리 사유를 입력해 주세요.')
   await user.type(reason, '이 공간에만 저장할 수정 요청 사유입니다.')

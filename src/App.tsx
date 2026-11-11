@@ -1,30 +1,16 @@
-import { createPortal } from 'react-dom'
 import { ServerConnection } from './ServerConnection'
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { DECISIONS, filterQueue, mockApi, RECENT_REPORTS, REASON_MAX_LENGTH, validateReason, type Decision, type QueueItem, type QueueStatus } from './data'
+import { ApiError } from './adminApi'
+import { useSession, useSessionState, SessionProvider } from './sessionContext'
+import { LiveDashboard, LiveLayout, LiveQueue, LiveReviewRoute } from './Live'
+import { DemoFaqs, LiveFaqs } from './Faqs'
+import { DemoReports, LiveReports } from './Reports'
+import { DemoMembers, LiveMembers } from './Members'
+import { Badge, ConfirmDialog, Icon, NotFound, Pending, Shell, useTitle, useToast } from './ui'
 
 const DEMO_KEY = 'dasi-admin-demo'
-
-function useTitle(name: string) {
-  useEffect(() => {
-    document.title = `${name} · 다시시흥 관리자`
-  }, [name])
-}
-
-// Figma 원본 SVG를 그대로 쓴다. 라이트·다크 프레임에서 각각 내려받은 파일을 색 모드에 맞춰 고른다.
-const ICON_SIZE: Record<string, number> = { chevron: 16, logout: 18, search: 18, 'flag-sm': 18 }
-function Icon({ name }: { name: string }) {
-  const size = ICON_SIZE[name.replace('-active', '')] ?? 20
-  return (
-    <picture className="icon">
-      <source media="(prefers-color-scheme: dark)" srcSet={`/icons/dark/${name}.svg`} />
-      <img src={`/icons/light/${name}.svg`} width={size} height={size} alt="" />
-    </picture>
-  )
-}
-// Figma에 활성(주황) 변형이 있는 아이콘만 바꾼다. 나머지 메뉴는 활성 상태가 그려지지 않았다.
-const ACTIVE_ICONS = new Set(['home', 'shield'])
 
 // ---------- 데모 상태 (메모리 전용) ----------
 
@@ -47,7 +33,7 @@ function StoreProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<QueueItem[]>([])
   const [approved, setApproved] = useState(0)
   const [drafts, setDrafts] = useState<Store['drafts']>({})
-  const [toastMsg, setToastMsg] = useState<string | null>(null)
+  const { toast, region } = useToast()
 
   const loadGeneration = useRef(0)
   const reload = useCallback(() => {
@@ -69,12 +55,6 @@ function StoreProvider({ children }: { children: ReactNode }) {
     return () => { loadGeneration.current++ }
   }, [reload])
 
-  useEffect(() => {
-    if (!toastMsg) return
-    const t = setTimeout(() => setToastMsg(null), 2000)
-    return () => clearTimeout(t)
-  }, [toastMsg])
-
   const store: Store = {
     load,
     items,
@@ -86,14 +66,12 @@ function StoreProvider({ children }: { children: ReactNode }) {
       if (decision === 'approve') setApproved((n) => n + 1)
     },
     saveDraft: (id, decision, reason) => setDrafts((d) => ({ ...d, [id]: { decision, reason } })),
-    toast: setToastMsg,
+    toast,
   }
   return (
     <StoreCtx.Provider value={store}>
       {children}
-      <div className="toast-region" role="status" aria-live="polite">
-        {toastMsg && <div className="toast">{toastMsg}</div>}
-      </div>
+      {region}
     </StoreCtx.Provider>
   )
 }
@@ -119,15 +97,7 @@ function LoadGate({ children }: { children: ReactNode }) {
 
 // ---------- 레이아웃 ----------
 
-const NAV = [
-  { to: '/dashboard', label: '대시보드', icon: 'home' },
-  { to: '/reviews', label: '공간 검수', icon: 'shield', count: 'queue' as const },
-  { to: '/spaces', label: '공간 등록 현황', icon: 'store' },
-  { to: '/reports', label: '신고 센터', icon: 'flag', count: RECENT_REPORTS.length },
-  { to: '/members', label: '회원 관리', icon: 'users' },
-]
-
-function Shell({ children }: { children: ReactNode }) {
+function DemoShell({ children }: { children: ReactNode }) {
   const { items, load } = useStore()
   const navigate = useNavigate()
   const logout = () => {
@@ -135,91 +105,87 @@ function Shell({ children }: { children: ReactNode }) {
     navigate('/login')
   }
   return (
-    <div className="shell">
-      <a className="skip" href="#main">본문으로 건너뛰기</a>
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="mark">다</span>
-          <span className="wide">
-            <b>다시, 시흥</b>
-            <small>운영 관리자</small>
-          </span>
-        </div>
-        <nav aria-label="관리자 메뉴">
-          {NAV.map((n) => {
-            const count = n.count === 'queue' ? (load.state === 'ready' ? items.length : undefined) : n.count
-            const name = count === undefined ? n.label : `${n.label} ${count}건`
-            return (
-              <NavLink key={n.to} to={n.to} className="nav" aria-label={name} title={name}>
-                {({ isActive }) => (
-                  <>
-                    <Icon name={isActive && ACTIVE_ICONS.has(n.icon) ? `${n.icon}-active` : n.icon} />
-                    <span className="wide" aria-hidden="true">{n.label}</span>
-                    {count !== undefined && <span className="count" aria-hidden="true">{count}</span>}
-                  </>
-                )}
-              </NavLink>
-            )
-          })}
-        </nav>
-        <div className="who">
-          <span className="avatar" aria-hidden="true">운</span>
-          <span className="wide">
-            <b>admin_siheung</b>
-            <small>Admin · 데모</small>
-          </span>
-          <button className="icon-btn" onClick={logout} aria-label="로그아웃" title="로그아웃">
-            <Icon name="logout" />
-          </button>
-        </div>
-      </aside>
-      <main id="main" className="main">
-        <p className="demo-banner">데모 모드 · 예시 데이터이며 서버와 연결되지 않았어요. 처리 결과는 이 탭에서만 유지돼요.</p>
-        {children}
-      </main>
-    </div>
+    <Shell
+      counts={{ queue: load.state === 'ready' ? items.length : undefined, reports: RECENT_REPORTS.length }}
+      who={{ name: 'admin_siheung', sub: 'Admin · 데모' }}
+      onLogout={logout}
+      banner={<p className="demo-banner">데모 모드 · 예시 데이터이며 서버와 연결되지 않았어요. 처리 결과는 이 탭에서만 유지돼요.</p>}
+    >
+      {children}
+    </Shell>
   )
 }
 
-function Badge({ children, warn }: { children: ReactNode; warn?: boolean }) {
-  return <span className={warn ? 'badge warn' : 'badge'}>{children}</span>
+// ---------- ADM-00 로그인 ----------
+
+type LoginErrors = { email?: string; pw?: string; form?: string }
+const SAFE_DESTINATION = /^\/(dashboard|reviews(?:\/[^/?#]+)?|spaces|reports|members|faqs)(?:[?#].*)?$/
+
+function loginErrors(e: unknown): LoginErrors {
+  if (!(e instanceof ApiError)) return { form: '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.' }
+  if (e.kind === 'network' || e.kind === 'timeout') return { form: '서버에 연결하지 못했어요. 입력한 계정 정보는 저장되지 않았고, 데모 모드로 자동 전환되지도 않아요. 잠시 후 다시 시도해 주세요.' }
+  if (e.code === 'INVALID_CREDENTIALS') return { form: '이메일 또는 비밀번호가 올바르지 않아요.' }
+  if (e.code === 'ACCOUNT_SUSPENDED') return { form: '이용이 정지된 계정이에요. 시흥시 운영팀에 문의해 주세요.' }
+  if (e.status === 400 && e.fieldErrors.length) {
+    const out: LoginErrors = {}
+    for (const f of e.fieldErrors) {
+      if (f.field === 'email') out.email = `이메일: ${f.reason}`
+      else if (f.field === 'password') out.pw = `비밀번호: ${f.reason}`
+      else out.form = `${f.field}: ${f.reason}`
+    }
+    return out
+  }
+  return { form: e.message }
 }
 
-// ---------- ADM-00 로그인 ----------
+const NOTICES = {
+  expired: '로그인이 만료됐어요. 다시 로그인해 주세요.',
+  forbidden: '이 계정은 관리자 화면에 접근할 수 없어요.',
+  loggedOut: '로그아웃했어요.',
+} as const
 
 function Login() {
   useTitle('관리자 로그인')
   const location = useLocation()
   const navigate = useNavigate()
-  const [id, setId] = useState('')
+  const session = useSession()
+  const state = useSessionState()
+  const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
-  const [errors, setErrors] = useState<{ id?: string; pw?: string; form?: string }>({})
+  const [errors, setErrors] = useState<LoginErrors>({})
   const [submitting, setSubmitting] = useState(false)
-  const loginTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(loginTimer.current), [])
+  const inFlight = useRef(false)
+  useEffect(() => () => session.cancelLogin(), [session])
 
-  const submit = (e: FormEvent) => {
+  const from: unknown = location.state?.from
+  const destination = typeof from === 'string' && SAFE_DESTINATION.test(from) ? from : '/dashboard'
+  if (state.status === 'authenticated') return <Navigate to={destination} replace />
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const next: typeof errors = {}
-    if (!id.trim()) next.id = '아이디를 입력해 주세요.'
-    else if (!/^[a-z0-9_]{4,20}$/.test(id.trim())) next.id = '영문 소문자·숫자·밑줄 4~20자로 입력해 주세요.'
+    if (inFlight.current) return
+    const next: LoginErrors = {}
+    if (!email.trim()) next.email = '이메일을 입력해 주세요.'
     if (!pw) next.pw = '비밀번호를 입력해 주세요.'
     setErrors(next)
-    if (next.id || next.pw) return
+    if (next.email || next.pw) return
+    inFlight.current = true
     setSubmitting(true)
-    // 실제 인증 서버가 없으므로 자격 증명을 검사·저장하지 않는다.
-    clearTimeout(loginTimer.current)
-    loginTimer.current = setTimeout(() => {
+    const password = pw
+    setPw('') // 입력값은 요청에 넘기는 즉시 지운다. 어디에도 저장하지 않는다.
+    try {
+      await session.login(email.trim(), password)
+      sessionStorage.removeItem(DEMO_KEY) // 실서버 세션과 데모는 함께 쓰지 않는다
+    } catch (err) {
+      if (err instanceof ApiError && err.kind === 'cancelled') return
+      setErrors(loginErrors(err))
+    } finally {
+      inFlight.current = false
       setSubmitting(false)
-      setPw('')
-      setErrors({ form: '관리자 인증 서버가 아직 연결되지 않았어요. 아래 데모로 둘러보기를 이용해 주세요.' })
-    }, 400)
+    }
   }
   const demo = () => {
     sessionStorage.setItem(DEMO_KEY, '1')
-    const from: unknown = location.state?.from
-    const destination = typeof from === 'string' && /^\/(dashboard|reviews(?:\/[^/?#]+)?|spaces|reports|members)(?:[?#].*)?$/.test(from)
-      ? from : '/dashboard'
     navigate(destination, { replace: true })
   }
 
@@ -232,10 +198,11 @@ function Login() {
           <h1 id="login-title" className="title">다시, 시흥 관리자</h1>
         </div>
         <p className="sub">운영 관리자 계정으로 로그인해 주세요.</p>
+        {state.notice && <p className="sub" role="status">{NOTICES[state.notice]}</p>}
         <div className="field">
-          <label htmlFor="login-id">아이디</label>
-          <input id="login-id" value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" aria-invalid={!!errors.id} aria-describedby={errors.id ? 'id-err' : undefined} />
-          {errors.id && <small id="id-err" className="error">{errors.id}</small>}
+          <label htmlFor="login-email">이메일</label>
+          <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-err' : undefined} />
+          {errors.email && <small id="email-err" className="error">{errors.email}</small>}
         </div>
         <div className="field">
           <label htmlFor="login-pw">비밀번호</label>
@@ -243,10 +210,10 @@ function Login() {
           {errors.pw && <small id="pw-err" className="error">{errors.pw}</small>}
         </div>
         {errors.form && <p className="error" role="alert">{errors.form}</p>}
-        <button className="btn primary block" disabled={submitting}>{submitting ? '확인 중…' : '로그인'}</button>
-        <button type="button" className="btn secondary block" onClick={demo}>데모로 둘러보기</button>
-        <p className="caption sub">관리자 인증 API가 아직 없어 실제 로그인은 할 수 없어요. 로그인 시도 제한(5회 오류 시 10분 잠금)은 인증 연동 후 적용될 예정이며 이 데모에는 없어요.</p>
-        <p className="caption sub">데모로 둘러보기는 인증 없이 예시 데이터만 보여 주며, 입력한 아이디·비밀번호는 저장하거나 전송하지 않아요.</p>
+        <button className="btn primary block" disabled={submitting} aria-busy={submitting}>{submitting ? '로그인 중…' : '로그인'}</button>
+        <p className="caption sub">실서버 로그인이에요. 로그인 상태는 이 탭의 메모리에만 있어서 새로고침하면 다시 로그인해야 해요. 관리자 계정은 직접 가입할 수 없고, 계정 문의는 시흥시 운영팀에 해 주세요.</p>
+        <button type="button" className="btn secondary block" onClick={demo} disabled={submitting}>데모로 둘러보기</button>
+        <p className="caption sub">데모로 둘러보기는 서버와 연결하지 않고 예시 데이터만 보여 줘요. 로그인에 실패해도 자동으로 데모로 바뀌지 않아요.</p>
       </form>
       <ServerConnection />
       </div>
@@ -384,46 +351,6 @@ function Queue() {
 
 // ---------- ADM-02 공간 검수 상세 ----------
 
-// 모달 동안 앱 루트를 inert로 막고, Tab을 대화상자 안에 가두며, 닫히면 연 버튼으로 포커스를 돌려준다.
-function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm, busy }: {
-  title: string; body: ReactNode; confirmLabel: string; onCancel: () => void; onConfirm: () => void; busy: boolean
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    const root = document.getElementById('root') ?? document.body.firstElementChild
-    root?.setAttribute('inert', '')
-    ref.current?.querySelector<HTMLElement>('button')?.focus()
-    return () => {
-      root?.removeAttribute('inert')
-      if (opener?.isConnected) opener.focus()
-    }
-  }, [])
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && !busy) return onCancel()
-    if (e.key !== 'Tab') return
-    const btns = [...ref.current!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
-    if (!btns.length) return e.preventDefault()
-    const first = btns[0], last = btns[btns.length - 1]
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
-  }
-  return createPortal(
-    <div className="scrim" onClick={busy ? undefined : onCancel}>
-      <div ref={ref} className="dialog card" role="dialog" aria-modal="true" aria-labelledby="dlg-title" tabIndex={-1}
-        onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
-        <h2 id="dlg-title" className="title">{title}</h2>
-        <div className="sub">{body}</div>
-        <div className="dialog-actions">
-          <button className="btn secondary" onClick={onCancel} disabled={busy}>취소</button>
-          <button className="btn primary" onClick={onConfirm} disabled={busy} aria-busy={busy}>{busy ? '처리 중…' : confirmLabel}</button>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  )
-}
-
 function ReviewRoute() {
   const { id } = useParams()
   return <Review key={id} />
@@ -549,60 +476,42 @@ function Review() {
   )
 }
 
-// ---------- 미구현 메뉴·404 ----------
-
-function Pending({ name }: { name: string }) {
-  useTitle(name)
-  return (
-    <>
-      <header className="page-head"><h1 className="display">{name}</h1></header>
-      <div className="card state">
-        <p className="state-title">이 화면은 아직 구현되지 않았어요.</p>
-        <p className="sub">이번 데모는 로그인·대시보드·공간 검수만 포함해요.</p>
-        <Link className="btn secondary" to="/dashboard">대시보드로 가기</Link>
-      </div>
-    </>
-  )
-}
-
-function NotFound({ inShell }: { inShell?: boolean }) {
-  useTitle('페이지를 찾을 수 없음')
-  const navigate = useNavigate()
-  return (
-    <div className={inShell ? 'card state' : 'login-page'}>
-      <div className={inShell ? undefined : 'login-card state'}>
-        <p className="display">404</p>
-        <p className="state-title">페이지를 찾을 수 없어요.</p>
-        <p className="sub">주소가 바뀌었거나 이미 처리된 항목일 수 있어요.</p>
-        <div className="dialog-actions">
-          <button className="btn secondary" onClick={() => navigate(-1)}>이전 페이지</button>
-          <Link className="btn primary" to="/dashboard">대시보드로 가기</Link>
-        </div>
-      </div>
-    </div>
-  )
-}
+// ---------- 라우팅: 실서버 세션과 데모는 서로 섞이지 않는다 ----------
 
 function DemoLayout() {
+  return <StoreProvider><DemoShell><Outlet /></DemoShell></StoreProvider>
+}
+
+function Protected() {
   const location = useLocation()
-  if (sessionStorage.getItem(DEMO_KEY) !== '1') return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
-  return <StoreProvider><Shell><Outlet /></Shell></StoreProvider>
+  const state = useSessionState()
+  if (state.status === 'authenticated') return <LiveLayout member={state.member}><Outlet /></LiveLayout>
+  if (sessionStorage.getItem(DEMO_KEY) === '1') return <DemoLayout />
+  return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
+}
+
+// Protected가 통과시킨 시점의 모드에 맞는 화면을 고른다.
+function Pick({ live, demo }: { live: ReactNode; demo: ReactNode }) {
+  return useSessionState().status === 'authenticated' ? live : demo
 }
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/login" element={<Login />} />
-      <Route element={<DemoLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/reviews" element={<Queue />} />
-        <Route path="/reviews/:id" element={<ReviewRoute />} />
-        <Route path="/spaces" element={<Pending name="공간 등록 현황" />} />
-        <Route path="/reports" element={<Pending name="신고 센터" />} />
-        <Route path="/members" element={<Pending name="회원 관리" />} />
-      </Route>
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <SessionProvider>
+      <Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route element={<Protected />}>
+          <Route path="/dashboard" element={<Pick live={<LiveDashboard />} demo={<Dashboard />} />} />
+          <Route path="/reviews" element={<Pick live={<LiveQueue />} demo={<Queue />} />} />
+          <Route path="/reviews/:id" element={<Pick live={<LiveReviewRoute />} demo={<ReviewRoute />} />} />
+          <Route path="/spaces" element={<Pending name="공간 등록 현황" />} />
+          <Route path="/reports" element={<Pick live={<LiveReports />} demo={<DemoReports />} />} />
+          <Route path="/members" element={<Pick live={<LiveMembers />} demo={<DemoMembers />} />} />
+          <Route path="/faqs" element={<Pick live={<LiveFaqs />} demo={<DemoFaqs />} />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </SessionProvider>
   )
 }

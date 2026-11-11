@@ -1,0 +1,57 @@
+{
+  "success": true,
+  "data": {
+    "pendingReviewCount": 25,
+    "spacesByStatus": {
+      "PENDING_REVIEW": 25,
+      "REVISION_REQUESTED": 1,
+      "ON_HOLD": 2,
+      "PUBLISHED": 48,
+      "PAUSED": 0,
+      "HIDDEN": 0
+    },
+    "publishedSpacesByRegion": {
+      "JEONGWANG": 21,
+      "GEOBUKSEOM": 8,
+      "BAEGOT": 19
+    },
+    "membersByRole": {
+      "USER": 120,
+      "PROVIDER": 30,
+      "ADMIN": 2
+    },
+    "pendingApplicationCount": 5,
+    "applicationsByStatus": {
+      "PENDING": 5,
+      "APPROVED": 9,
+      "REJECTED": 1,
+      "CANCELLED": 2,
+      "CLOSED": 0
+    },
+    "pendingReportCount": 1,
+    "recentSpaces": [
+      {
+        "id": 103,
+        "title": "거북섬 마리나 상가 B동",
+        "region": "GEOBUKSEOM",
+        "status": "PENDING_REVIEW",
+        "createdAt": "2026-11-03T16:20:11.402113"
+      },
+      {
+        "id": 102,
+        "title": "배곧 아브뉴프랑 2층 201호",
+        "region": "BAEGOT",
+        "status": "PENDING_REVIEW",
+        "createdAt": "2026-11-03T11:02:45.918"
+      },
+      {
+        "id": 101,
+        "title": "정왕역 인근 1층 코너 상가",
+        "region": "JEONGWANG",
+        "status": "PENDING_REVIEW",
+        "createdAt": "2026-11-02T09:41:05.1"
+      }
+    ],
+    "generatedAt": "2026-11-04T10:15:30.123456"
+  }
+}

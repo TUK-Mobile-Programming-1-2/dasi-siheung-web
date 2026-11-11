@@ -264,6 +264,8 @@ export function FaqsView({
     setBusy(true)
     try {
       await onReorder(newOrder.map((f) => f.id))
+    } catch {
+      // onReorder 처리기에서 토스트 안내 및 목록 새로고침을 담당
     } finally {
       setBusy(false)
     }
@@ -601,7 +603,7 @@ export function LiveFaqs() {
       setFaqs(reordered)
       toast('질문 순서를 변경했어요.')
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'INVALID_FAQ_ORDER') {
+      if (err instanceof ApiError && (err.code === 'INVALID_FAQ_ORDER' || err.status === 400)) {
         toast('다른 관리자가 질문을 추가하거나 삭제했어요. 최신 목록을 다시 불러옵니다.')
         reload()
         return

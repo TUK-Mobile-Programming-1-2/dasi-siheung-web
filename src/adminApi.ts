@@ -72,7 +72,7 @@ export interface SpaceDetail {
   space: {
     id: number; status: SpaceStatus; reviewComment: string | null; reviewedAt: string | null; region: string; title: string
     address: string; buildingName: string | null; unitNumber: string | null; areaSqm: number; buildingUse: string
-    dailyPrice: number; photos: Photo[]; proofs: Proof[]; createdAt: string; updatedAt: string
+    commercialTheme: string | null; dailyPrice: number; photos: Photo[]; proofs: Proof[]; createdAt: string; updatedAt: string
   }
   provider: { id: number; name: string; email: string; phone: string | null }
   reviews: SpaceReviewEntry[]
@@ -292,7 +292,8 @@ export function parseSpaceDetail(v: unknown): SpaceDetail {
       reviewComment: nstr(s, 'reviewComment', 'space'), reviewedAt: ndt(s, 'reviewedAt', 'space'),
       region: str(s, 'region', 'space'), title: str(s, 'title', 'space'), address: str(s, 'address', 'space'),
       buildingName: nstr(s, 'buildingName', 'space'), unitNumber: nstr(s, 'unitNumber', 'space'),
-      areaSqm: num(s, 'areaSqm', 'space'), buildingUse: str(s, 'buildingUse', 'space'), dailyPrice: count(s, 'dailyPrice', 'space'),
+      areaSqm: num(s, 'areaSqm', 'space'), buildingUse: str(s, 'buildingUse', 'space'),
+      commercialTheme: nstr(s, 'commercialTheme', 'space'), dailyPrice: count(s, 'dailyPrice', 'space'),
       photos: list(s, 'photos', 'space').map((x) => {
         const o = rec(x, 'space.photos[]')
         return { id: count(o, 'id', 'photo'), url: str(o, 'url', 'photo'), sortOrder: count(o, 'sortOrder', 'photo') }
@@ -476,16 +477,20 @@ export function adminEndpoints(request: Requester) {
   return {
     dashboard: (signal?: AbortSignal) =>
       request({ method: 'GET', path: '/api/v1/admin/dashboard', parse: parseDashboard, signal }),
-    spaces: (q: { status: SpaceStatus; page: number; size?: number }, signal?: AbortSignal) =>
+    // status를 빼면 전체 공간을 최근 순으로 준다.
+    spaces: (q: { status?: SpaceStatus; page: number; size?: number }, signal?: AbortSignal) =>
       request({
         method: 'GET', path: '/api/v1/admin/spaces', signal,
-        query: { status: q.status, page: q.page, size: q.size ?? QUEUE_PAGE_SIZE },
+        query: { ...(q.status ? { status: q.status } : {}), page: q.page, size: q.size ?? QUEUE_PAGE_SIZE },
         parse: (v) => parsePage(v, parseSpaceSummary),
       }),
     space: (id: number, signal?: AbortSignal) =>
       request({ method: 'GET', path: `/api/v1/admin/spaces/${encodeURIComponent(String(id))}`, signal, parse: parseSpaceDetail }),
     review: (id: number, body: ReviewRequestBody, signal?: AbortSignal) =>
       request({ method: 'POST', path: `/api/v1/admin/spaces/${encodeURIComponent(String(id))}/reviews`, body, signal, parse: parseSpaceDetail }),
+    // 상권 테마 보정. 다시 검수하지 않으며 null이면 테마를 비운다.
+    theme: (id: number, commercialTheme: string | null, signal?: AbortSignal) =>
+      request({ method: 'PUT', path: `/api/v1/admin/spaces/${encodeURIComponent(String(id))}/theme`, body: { commercialTheme }, signal, parse: parseSpaceDetail }),
     faqs: (category?: FaqCategory, signal?: AbortSignal) =>
       request({
         method: 'GET',

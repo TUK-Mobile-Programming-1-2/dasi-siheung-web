@@ -12,6 +12,10 @@ export const PROOF_LABEL: Record<string, string> = {
 export const BUILDING_USE_LABEL: Record<string, string> = {
   NEIGHBORHOOD_1: '제1종 근린생활시설', NEIGHBORHOOD_2: '제2종 근린생활시설', SALES: '판매시설', BUSINESS: '업무시설', CULTURE: '문화 및 집회시설', ETC: '기타',
 }
+export const COMMERCIAL_THEME_LABEL: Record<string, string> = {
+  FOOD_ALLEY: '먹자골목', CHICKEN_ALLEY: '치킨골목', CAFE_STREET: '카페거리', CAMPUS_TOWN: '대학가',
+  WATERFRONT: '수변 관광지', RESIDENTIAL: '주거 밀집 상권', INDUSTRIAL: '산업단지 배후 상권',
+}
 export const label = (map: Record<string, string>, key: string) => map[key] ?? key
 
 // 서버 처리 결과별 실제 효과 (Space.review / ReviewDecision.resultStatus). 확인 대화상자에 그대로 보여 준다.

@@ -147,7 +147,7 @@ export function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm, 
   )
 }
 
-// ---------- 미구현 메뉴·404 ----------
+// ---------- 데모 미지원 메뉴·404 ----------
 
 export function Pending({ name }: { name: string }) {
   useTitle(name)
@@ -155,8 +155,8 @@ export function Pending({ name }: { name: string }) {
     <>
       <header className="page-head"><h1 className="display">{name}</h1></header>
       <div className="card state">
-        <p className="state-title">이 화면은 아직 구현되지 않았어요.</p>
-        <p className="sub">공간 등록 현황 화면은 추후 연결될 예정이에요.</p>
+        <p className="state-title">데모 모드에서는 이 화면을 제공하지 않아요.</p>
+        <p className="sub">실서버 관리자 계정으로 로그인하면 볼 수 있어요.</p>
         <Link className="btn secondary" to="/dashboard">대시보드로 가기</Link>
       </div>
     </>

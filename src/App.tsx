@@ -4,7 +4,7 @@ import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, usePar
 import { DECISIONS, filterQueue, mockApi, RECENT_REPORTS, REASON_MAX_LENGTH, validateReason, type Decision, type QueueItem, type QueueStatus } from './data'
 import { ApiError } from './adminApi'
 import { useSession, useSessionState, SessionProvider } from './sessionContext'
-import { LiveDashboard, LiveLayout, LiveQueue, LiveReviewRoute } from './Live'
+import { LiveDashboard, LiveLayout, LiveQueue, LiveReviewRoute, LiveSpaces } from './Live'
 import { DemoFaqs, LiveFaqs } from './Faqs'
 import { DemoReports, LiveReports } from './Reports'
 import { DemoMembers, LiveMembers } from './Members'
@@ -505,7 +505,7 @@ export default function App() {
           <Route path="/dashboard" element={<Pick live={<LiveDashboard />} demo={<Dashboard />} />} />
           <Route path="/reviews" element={<Pick live={<LiveQueue />} demo={<Queue />} />} />
           <Route path="/reviews/:id" element={<Pick live={<LiveReviewRoute />} demo={<ReviewRoute />} />} />
-          <Route path="/spaces" element={<Pending name="공간 등록 현황" />} />
+          <Route path="/spaces" element={<Pick live={<LiveSpaces />} demo={<Pending name="공간 등록 현황" />} />} />
           <Route path="/reports" element={<Pick live={<LiveReports />} demo={<DemoReports />} />} />
           <Route path="/members" element={<Pick live={<LiveMembers />} demo={<DemoMembers />} />} />
           <Route path="/faqs" element={<Pick live={<LiveFaqs />} demo={<DemoFaqs />} />} />

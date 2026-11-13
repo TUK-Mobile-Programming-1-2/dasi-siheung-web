@@ -10,7 +10,7 @@ import { DECISIONS, REASON_MAX_LENGTH, validateReason, type Decision } from './d
 import { useSession } from './sessionContext'
 import { Badge, ConfirmDialog, Icon, NotFound, Shell, useTitle, useToast } from './ui'
 import {
-  BUILDING_USE_LABEL, DECISION_EFFECT, fmtBytes, fmtDate, fmtDateTime, fmtMonthDay, label, parseSpaceId, PROOF_LABEL, proofFileName, REGION_LABEL, reviewedContentKey, STATUS_LABEL,
+  BUILDING_USE_LABEL, COMMERCIAL_THEME_LABEL, DECISION_EFFECT, fmtBytes, fmtDate, fmtDateTime, fmtMonthDay, label, parseSpaceId, PROOF_LABEL, proofFileName, REGION_LABEL, reviewedContentKey, STATUS_LABEL,
 } from './liveFormat'
 
 // ---------- 로딩 훅 ----------
@@ -262,6 +262,72 @@ export function LiveQueue() {
   )
 }
 
+// ---------- ADM-05 공간 등록 현황 ----------
+
+const OVERVIEW_TABS: (SpaceStatus | undefined)[] = [undefined, 'PUBLISHED', 'REVISION_REQUESTED', 'ON_HOLD']
+const STATUS_TONE: Partial<Record<SpaceStatus, string>> = { REVISION_REQUESTED: 'sub', ON_HOLD: 'danger', HIDDEN: 'danger' }
+
+export function LiveSpaces() {
+  useTitle('공간 등록 현황')
+  const { api, dashboard, version } = useRequiredLive()
+  const [tab, setTab] = useState<SpaceStatus | undefined>(undefined)
+  const [page, setPage] = useState(0)
+  const { state, reload } = useLoader((signal) => api.spaces({ status: tab, page, size: QUEUE_PAGE_SIZE }, signal), [api, tab, page, version])
+  // 탭 숫자는 대시보드 집계(서버)에서 가져온다. 집계를 못 받았으면 숫자 없이 보여 준다.
+  const byStatus = dashboard.status === 'ready' ? dashboard.data.spacesByStatus : null
+  const countOf = (t: SpaceStatus | undefined) => (byStatus ? ` ${t ? byStatus[t] ?? 0 : Object.values(byStatus).reduce((a, b) => a + b, 0)}` : '')
+  const choose = (t: SpaceStatus | undefined) => { setTab(t); setPage(0) }
+  return (
+    <>
+      <header className="page-head">
+        <h1 className="display">공간 등록 현황</h1>
+        <p className="sub">등록된 공간의 공개 상태를 한눈에 봐요.</p>
+      </header>
+      <div className="toolbar">
+        <div className="chips" role="group" aria-label="상태 필터">
+          {OVERVIEW_TABS.map((t) => (
+            <button key={t ?? 'ALL'} className="chip" aria-pressed={tab === t} onClick={() => choose(t)}>
+              {t ? STATUS_LABEL[t] : '전체'}{countOf(t)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="caption sub">최근 등록 순이에요. 공간별 대기 신청 수는 서버가 주지 않아 표시하지 않아요. 일시 중단·숨김 공간은 '전체'에서 볼 수 있어요.</p>
+      <Gate state={state} onRetry={reload}>
+        {(p) => (
+          <section className="card panel">
+            {p.content.length ? (
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>공간명</th><th className="opt">지역</th><th className="opt">제공자</th><th>상태</th><th className="opt">최근 수정</th></tr></thead>
+                  <tbody>
+                    {p.content.map((i) => (
+                      <tr key={i.id}>
+                        <td className="strong"><Link to={`/reviews/${i.id}`}>{i.title}</Link></td>
+                        <td className="sub opt">{label(REGION_LABEL, i.region)}</td>
+                        <td className="sub opt">{i.providerName}</td>
+                        <td><span className={`badge ${STATUS_TONE[i.status] ?? ''}`}>{STATUS_LABEL[i.status]}</span></td>
+                        <td className="sub opt">{fmtMonthDay(i.updatedAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="state"><p className="state-title">{tab ? `'${STATUS_LABEL[tab]}' 상태의 공간이 없어요.` : '등록된 공간이 없어요.'}</p></div>
+            )}
+            <nav className="pager" aria-label="페이지 이동">
+              <button className="btn secondary sm" disabled={p.page <= 0} onClick={() => setPage(p.page - 1)}>이전</button>
+              <span className="sub" aria-live="polite">페이지 {p.page + 1} / {Math.max(p.totalPages, 1)} · 전체 {p.totalElements}건</span>
+              <button className="btn secondary sm" disabled={!p.hasNext} onClick={() => setPage(p.page + 1)}>다음</button>
+            </nav>
+          </section>
+        )}
+      </Gate>
+    </>
+  )
+}
+
 // ---------- ADM-02 공간 검수 상세 ----------
 
 const PROOF_URL_TTL_MS = 10 * 60 * 1000 // 서버: 증빙 열람용 임시 주소는 10분 뒤 만료
@@ -295,6 +361,42 @@ function submitMessage(e: unknown): { message: string; stale: boolean; refresh: 
     stale: false, refresh: e.code === 'SPACE_PROOF_REQUIRED',
     reasonField: e.fieldErrors.find((f) => f.field === 'reason')?.reason,
   }
+}
+
+// 상권 테마 보정. 검수 상태와 무관하게 언제든 바꿀 수 있고 다시 검수하지 않는다. 서버 값이 바뀌면 key로 초안을 버린다.
+function ThemePanel({ id, current, disabled, onSaved }: { id: number; current: string | null; disabled: boolean; onSaved: () => void }) {
+  const { api, toast } = useRequiredLive()
+  const [value, setValue] = useState(current ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const options = current && !(current in COMMERCIAL_THEME_LABEL) ? [...Object.keys(COMMERCIAL_THEME_LABEL), current] : Object.keys(COMMERCIAL_THEME_LABEL)
+  const save = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await api.theme(id, value || null)
+      toast(value ? `상권 테마를 '${label(COMMERCIAL_THEME_LABEL, value)}'(으)로 바꿨어요` : '상권 테마를 비웠어요')
+      onSaved() // 다시 불러온 서버 값으로 key가 바뀌어 새로 그려지므로 잠금은 풀지 않는다
+    } catch (e) {
+      setError(isForbidden(e) ? '관리자 권한이 없어 저장하지 못했어요.' : e instanceof ApiError ? e.message : '저장하지 못했어요. 다시 시도해 주세요.')
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="card panel">
+      <h2 className="title">상권 테마 보정</h2>
+      <div className="field">
+        <label htmlFor="theme">상권 테마</label>
+        <select id="theme" value={value} disabled={disabled || busy} onChange={(e) => setValue(e.target.value)}>
+          <option value="">지정 안 함</option>
+          {options.map((t) => <option key={t} value={t}>{label(COMMERCIAL_THEME_LABEL, t)}</option>)}
+        </select>
+      </div>
+      <p className="caption sub">추천·목적 검색 품질을 위한 보정이에요. 저장해도 다시 검수하지 않아요.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="btn secondary block" onClick={() => void save()} disabled={disabled || busy || value === (current ?? '')} aria-busy={busy}>{busy ? '저장 중…' : '테마 저장'}</button>
+    </section>
+  )
 }
 
 function LiveReview({ id }: { id: number }) {
@@ -540,6 +642,7 @@ function LiveReview({ id }: { id: number }) {
               <dt className="sub">휴대폰</dt><dd>{provider.phone ?? '등록 안 됨'}</dd>
             </dl>
           </section>
+          <ThemePanel key={`${space.id}:${space.commercialTheme}`} id={id} current={space.commercialTheme} disabled={busy || loading} onSaved={() => void fetchDetail()} />
           {pending ? (
             <section className="card panel">
               <fieldset disabled={formLocked}>

@@ -423,6 +423,33 @@ describe('review detail and decision', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent("공간 상태가 '공개 보류'로 바뀌어 비공개로 유지")
   })
 
+  test('theme correction: PUTs the chosen code (empty means null), reloads the detail, and shows server errors', async () => {
+    const user = setup()
+    const { server } = backend()
+    const before = clone(fx.detailPending)
+    before.data.space.commercialTheme = 'FOOD_ALLEY'
+    const after = clone(fx.detailPending)
+    after.data.space.commercialTheme = 'CAFE_STREET'
+    const THEME = 'PUT /api/v1/admin/spaces/101/theme'
+    server.on(DETAIL, json(before), json(after))
+    server.on(THEME, json(after), json(fx.errInvalidStatus, 409))
+    await openDetail(user, server)
+    const select = screen.getByLabelText('상권 테마')
+    expect(select).toHaveValue('FOOD_ALLEY')
+    expect(screen.getByRole('button', { name: '테마 저장' })).toBeDisabled() // unchanged
+    await user.selectOptions(select, 'CAFE_STREET')
+    await user.click(screen.getByRole('button', { name: '테마 저장' }))
+    expect(await screen.findByText("상권 테마를 '카페거리'(으)로 바꿨어요")).toBeInTheDocument()
+    expect(server.to(THEME)[0].body).toEqual({ commercialTheme: 'CAFE_STREET' })
+    await waitFor(() => expect(server.to(DETAIL)).toHaveLength(2))
+    await waitFor(() => expect(screen.getByLabelText('상권 테마')).toHaveValue('CAFE_STREET'))
+    await user.selectOptions(screen.getByLabelText('상권 테마'), '')
+    await user.click(screen.getByRole('button', { name: '테마 저장' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('검수 대기 중인 공간만 검수할 수 있습니다.')
+    expect(server.to(THEME)[1].body).toEqual({ commercialTheme: null })
+    expect(screen.getByRole('button', { name: '테마 저장' })).toBeEnabled() // editable again after an error
+  })
+
   test('409 state change: explains, reloads the current detail and replaces the form', async () => {
     const user = setup()
     const { server } = backend()
@@ -520,6 +547,29 @@ describe('review detail and decision', () => {
     renderApp(second.server, '/reviews/101')
     await signIn(setup())
     expect(await screen.findByText('페이지를 찾을 수 없어요.')).toBeInTheDocument()
+  })
+})
+
+describe('space overview (ADM-05)', () => {
+  test('"전체" omits status, chip counts come from the dashboard, rows link to the detail, filters query the server', async () => {
+    const user = setup()
+    const { server } = backend()
+    server.on(SPACES, (r) => json(pageOf(r.query.has('status') ? [] : fx.spacesOnHold.data.content, r.query)))
+    renderApp(server, '/spaces')
+    await signIn(user)
+    expect(await screen.findByRole('heading', { name: '공간 등록 현황' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '정왕 원룸촌 1층 공실' })).toHaveAttribute('href', '/reviews/90')
+    const first = server.to(SPACES)[0].query
+    expect(first.has('status')).toBe(false)
+    expect([first.get('page'), first.get('size')]).toEqual(['0', '20'])
+    const filters = screen.getByRole('group', { name: '상태 필터' })
+    await waitFor(() => expect(within(filters).getByRole('button', { name: '전체 76' })).toHaveAttribute('aria-pressed', 'true'))
+    for (const name of ['공개 48', '수정 요청 1', '공개 보류 2']) expect(within(filters).getByRole('button', { name })).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getByText('공개 보류')).toHaveClass('badge', 'danger')
+    expect(screen.getByText('10.25')).toBeInTheDocument() // updatedAt
+    await user.click(within(filters).getByRole('button', { name: '공개 48' }))
+    expect(await screen.findByText("'공개' 상태의 공간이 없어요.")).toBeInTheDocument()
+    expect(server.to(SPACES).at(-1)!.query.get('status')).toBe('PUBLISHED')
   })
 })
 

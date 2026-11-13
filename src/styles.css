@@ -168,6 +168,8 @@ nav { display: flex; flex-direction: column; gap: 4px; }
 .page-head { display: flex; flex-direction: column; gap: 4px; }
 .page-head.row { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .page-head a { text-decoration: none; }
+td.strong a { text-decoration: none; }
+td.strong a:hover { text-decoration: underline; }
 .card { background: var(--color-surface-raised); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
 .panel { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

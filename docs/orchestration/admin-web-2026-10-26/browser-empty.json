@@ -1,0 +1,74 @@
+{
+  "id": "e3c95f76-99d3-4f8e-b227-2d2cf99ece71",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:4317/reviews",
+    "refs": {
+      "e1": {
+        "name": "",
+        "role": "generic"
+      },
+      "e10": {
+        "name": "공간 검수 대기",
+        "role": "heading"
+      },
+      "e11": {
+        "name": "전체 12",
+        "role": "button"
+      },
+      "e12": {
+        "name": "검수 대기 9",
+        "role": "button"
+      },
+      "e13": {
+        "name": "보완 제출 3",
+        "role": "button"
+      },
+      "e14": {
+        "name": "공간명·제공자 검색",
+        "role": "searchbox"
+      },
+      "e15": {
+        "name": "필터 초기화",
+        "role": "button"
+      },
+      "e2": {
+        "name": "본문으로 건너뛰기",
+        "role": "link"
+      },
+      "e3": {
+        "name": "관리자 메뉴",
+        "role": "navigation"
+      },
+      "e4": {
+        "name": "로그아웃",
+        "role": "button"
+      },
+      "e5": {
+        "name": "대시보드",
+        "role": "link"
+      },
+      "e6": {
+        "name": "공간 검수 12건",
+        "role": "link"
+      },
+      "e7": {
+        "name": "공간 등록 현황",
+        "role": "link"
+      },
+      "e8": {
+        "name": "신고 센터 3건",
+        "role": "link"
+      },
+      "e9": {
+        "name": "회원 관리",
+        "role": "link"
+      }
+    },
+    "snapshot": "- generic [ref=e1] clickable [onclick]\n  - link \"본문으로 건너뛰기\" [ref=e2]\n  - complementary\n    - StaticText \"다\"\n    - StaticText \"다시, 시흥\"\n    - StaticText \"운영 관리자\"\n    - navigation \"관리자 메뉴\" [ref=e3]\n      - link \"대시보드\" [ref=e5]\n        - StaticText \"대시보드\"\n      - link \"공간 검수 12건\" [ref=e6]\n        - StaticText \"공간 검수\"\n        - StaticText \"12\"\n      - link \"공간 등록 현황\" [ref=e7]\n        - StaticText \"공간 등록 현황\"\n      - link \"신고 센터 3건\" [ref=e8]\n        - StaticText \"신고 센터\"\n        - StaticText \"3\"\n      - link \"회원 관리\" [ref=e9]\n        - StaticText \"회원 관리\"\n    - StaticText \"admin_siheung\"\n    - StaticText \"Admin · 데모\"\n    - button \"로그아웃\" [ref=e4]\n  - main\n    - paragraph\n      - StaticText \"데모 모드 · 예시 데이터이며 서버와 연결되지 않았어요. 처리 결과는 이 탭에서만 유지돼요.\"\n    - sectionheader\n      - heading \"공간 검수 대기\" [level=1, ref=e10]\n      - paragraph\n        - StaticText \"제공자가 제출한 공간과 권한 증빙을 확인해 공개 여부를 정해요.\"\n    - group \"상태 필터\"\n      - button \"전체 12\" [ref=e11]\n        - StaticText \"전체 12\"\n      - button \"검수 대기 9\" [ref=e12]\n        - StaticText \"검수 대기 9\"\n      - button \"보완 제출 3\" [ref=e13]\n        - StaticText \"보완 제출 3\"\n    - LabelText\n      - searchbox \"공간명·제공자 검색\" [ref=e14]: 없는공간\n        - StaticText \"없는공간\"\n    - paragraph\n      - StaticText \"조건에 맞는 공간이 없어요.\"\n    - button \"필터 초기화\" [ref=e15]\n  - status",
+    "browserPageId": "97630a16-f2f8-47ef-8387-cfa8183aa7dd"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

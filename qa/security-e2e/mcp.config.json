@@ -1,0 +1,14 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "isolated": true,
+    "launchOptions": { "headless": true },
+    "contextOptions": { "viewport": { "width": 1280, "height": 900 }, "serviceWorkers": "block" }
+  },
+  "network": {
+    "allowedOrigins": ["http://127.0.0.1:4337"],
+    "blockedOrigins": ["https://fonts.googleapis.com", "https://fonts.gstatic.com", "http://localhost:8080", "http://127.0.0.1:8080"]
+  },
+  "outputDir": "/Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web/.cache/playwright-mcp-out",
+  "imageResponses": "omit"
+}

@@ -1,0 +1,44 @@
+{
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "log": "coordinator-build.log"
+  },
+  "test": {
+    "command": "npm test",
+    "exitCode": 0,
+    "passed": 6,
+    "log": "coordinator-test.log"
+  },
+  "initialTypecheck": {
+    "exitCode": 2,
+    "log": "coordinator-typecheck.log",
+    "status": "resolved by subsequent build tsc success"
+  },
+  "followupBuild": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "log": "coordinator-build-final.log"
+  },
+  "followupTest": {
+    "command": "npm test",
+    "exitCode": 0,
+    "passed": 9,
+    "log": "coordinator-test-final.log"
+  },
+  "gitDiffCheck": {
+    "exitCode": 0
+  },
+  "finalCssBuild": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "log": "coordinator-build-last.log",
+    "typescriptUnchanged": true
+  },
+  "final1280": {
+    "ownerScreenshot": ".playwright-mcp/dash1280-final.png",
+    "coordinatorVisuallyInspected": true,
+    "allColumnsVisible": true,
+    "independentFinalBrowser": "runtime_timeout; source+owner screenshot recheck used"
+  }
+}

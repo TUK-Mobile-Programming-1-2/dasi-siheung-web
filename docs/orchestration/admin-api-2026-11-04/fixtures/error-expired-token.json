@@ -1,0 +1,7 @@
+{
+  "success": false,
+  "error": {
+    "code": "EXPIRED_TOKEN",
+    "message": "인증 토큰이 만료되었습니다. 토큰을 재발급해 주세요."
+  }
+}

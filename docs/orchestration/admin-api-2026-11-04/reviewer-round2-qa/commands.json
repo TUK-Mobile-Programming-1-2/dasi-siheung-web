@@ -1,0 +1,302 @@
+[
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.original.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose"
+    ],
+    "exit": 0,
+    "log": "original-repro-before-cache-isolation.log"
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.targeted.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R1|R2|R3|R4|hold: the submitted|is server-paged|paging helper"
+    ],
+    "exit": 1,
+    "log": "targeted-attempt1.log",
+    "note": "Reviewer-only harness errors: deferred() has no reject method; FakeServer.install() returns void; corrected only reviewer file."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.targeted.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R1|R2|R3|R4|hold: the submitted|is server-paged|paging helper"
+    ],
+    "exit": 0,
+    "log": "targeted-before-cache-isolation.log"
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R1: a refresh that changes address"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R1"
+    },
+    "exit": 1,
+    "expected_exit": 1,
+    "log": "mutation-R1-cached-attempt.log",
+    "note": "Invalid mutation experiment: default Vitest 5 fsModuleCache reused transforms across environment-selected variants; superseded with fsModuleCache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R2: after a 409 whose detail reload fails"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R2"
+    },
+    "exit": 0,
+    "expected_exit": 1,
+    "log": "mutation-R2-cached-attempt.log",
+    "note": "Invalid mutation experiment: default Vitest 5 fsModuleCache reused transforms across environment-selected variants; superseded with fsModuleCache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "a refresh that completes while logout runs"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R3"
+    },
+    "exit": 0,
+    "expected_exit": 1,
+    "log": "mutation-R3-cached-attempt.log",
+    "note": "Invalid mutation experiment: default Vitest 5 fsModuleCache reused transforms across environment-selected variants; superseded with fsModuleCache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R4: proof originalName is nullable"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R4"
+    },
+    "exit": 0,
+    "expected_exit": 1,
+    "log": "mutation-R4-cached-attempt.log",
+    "note": "Invalid mutation experiment: default Vitest 5 fsModuleCache reused transforms across environment-selected variants; superseded with fsModuleCache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R1: a refresh that changes address"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R1"
+    },
+    "exit": 1,
+    "expected_exit": 1,
+    "log": "mutation-R1.log",
+    "note": "fsModuleCache disabled; deliberately disable one fix in memory; permanent regression must fail."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R2: after a 409 whose detail reload fails"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R2"
+    },
+    "exit": 1,
+    "expected_exit": 1,
+    "log": "mutation-R2.log",
+    "note": "fsModuleCache disabled; deliberately disable one fix in memory; permanent regression must fail."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "a refresh that completes while logout runs"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R3"
+    },
+    "exit": 1,
+    "expected_exit": 1,
+    "log": "mutation-R3.log",
+    "note": "fsModuleCache disabled; deliberately disable one fix in memory; permanent regression must fail."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.mutation.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R4: proof originalName is nullable"
+    ],
+    "environment": {
+      "REVIEW_MUTATION": "R4"
+    },
+    "exit": 1,
+    "expected_exit": 1,
+    "log": "mutation-R4.log",
+    "note": "fsModuleCache disabled; deliberately disable one fix in memory; permanent regression must fail."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.original.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose"
+    ],
+    "exit": 0,
+    "log": "original-repro.log",
+    "note": "Final unmodified product source; fsModuleCache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.targeted.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose",
+      "-t",
+      "R1|R2|R3|R4|hold: the submitted|is server-paged|paging helper|size-20 fixtures"
+    ],
+    "exit": 0,
+    "log": "targeted.log",
+    "note": "Final unmodified product source; fsModuleCache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/check-fixture-harness.mjs"
+    ],
+    "exit": 0,
+    "log": "fixture-harness.log"
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.full.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose"
+    ],
+    "exit": 0,
+    "log": "full-suite.log",
+    "note": "Coordinator-requested full ordinary test selection; product config inherited, filesystem module cache disabled."
+  },
+  {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--config",
+      "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.full.config.ts",
+      "--configLoader",
+      "runner",
+      "--reporter",
+      "verbose"
+    ],
+    "exit": 0,
+    "log": "full-suite-rerun.log",
+    "note": "Repeated at direct user request (\ub2e4\uc2dc), filesystem module cache disabled."
+  }
+]

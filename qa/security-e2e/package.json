@@ -1,0 +1,11 @@
+{
+  "name": "dasi-admin-security-e2e",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@playwright/mcp": "0.0.83"
+  },
+  "scripts": {
+    "test": "node qa.mjs"
+  }
+}

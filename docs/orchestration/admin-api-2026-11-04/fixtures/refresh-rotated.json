@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "data": {
+    "tokenType": "Bearer",
+    "accessToken": "fixture-access-2",
+    "accessTokenExpiresIn": 1800,
+    "refreshToken": "fixture-refresh-2",
+    "refreshTokenExpiresIn": 1209600,
+    "member": {
+      "id": 1,
+      "email": "admin@fixture.invalid",
+      "name": "관리자",
+      "role": "ADMIN"
+    }
+  }
+}

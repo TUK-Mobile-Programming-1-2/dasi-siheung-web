@@ -1,0 +1,230 @@
+{
+  "id": "b2298f1a-a7f2-49b3-a715-2817fb8fdce9",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:4317/reviews/sp-101",
+    "refs": {
+      "e1": {
+        "name": "",
+        "role": "generic"
+      },
+      "e10": {
+        "name": "회원 관리",
+        "role": "link"
+      },
+      "e11": {
+        "name": "정왕역 인근 1층 코너 상가",
+        "role": "heading"
+      },
+      "e12": {
+        "name": "임시 저장",
+        "role": "button"
+      },
+      "e13": {
+        "name": "등록 정보와 증빙 자료 대조",
+        "role": "heading"
+      },
+      "e14": {
+        "name": "증빙 자료 미리보기",
+        "role": "button"
+      },
+      "e15": {
+        "name": "건축물대장 조회",
+        "role": "button"
+      },
+      "e16": {
+        "name": "등기사항 조회",
+        "role": "button"
+      },
+      "e17": {
+        "name": "대표 사진",
+        "role": "heading"
+      },
+      "e18": {
+        "name": "처리 사유 (제공자에게 전달돼요)",
+        "role": "textbox"
+      },
+      "e19": {
+        "name": "수정 요청",
+        "role": "button"
+      },
+      "e2": {
+        "name": "본문으로 건너뛰기",
+        "role": "link"
+      },
+      "e20": {
+        "name": "수정 요청할까요?",
+        "role": "dialog"
+      },
+      "e21": {
+        "name": "공간 검수",
+        "role": "link"
+      },
+      "e22": {
+        "name": "",
+        "role": "LabelText"
+      },
+      "e23": {
+        "name": "",
+        "role": "LabelText"
+      },
+      "e24": {
+        "name": "",
+        "role": "LabelText"
+      },
+      "e25": {
+        "name": "수정 요청할까요?",
+        "role": "heading"
+      },
+      "e26": {
+        "name": "취소",
+        "role": "button"
+      },
+      "e27": {
+        "name": "수정 요청",
+        "role": "button"
+      },
+      "e28": {
+        "name": "제공 권한",
+        "role": "cell"
+      },
+      "e29": {
+        "name": "소유자 본인 직접 제공",
+        "role": "cell"
+      },
+      "e3": {
+        "name": "관리자 메뉴",
+        "role": "navigation"
+      },
+      "e30": {
+        "name": "등기사항증명서 소유자 (본인 일치)",
+        "role": "cell"
+      },
+      "e31": {
+        "name": "일치",
+        "role": "cell"
+      },
+      "e32": {
+        "name": "주소",
+        "role": "cell"
+      },
+      "e33": {
+        "name": "시흥시 정왕동 ○○로 12",
+        "role": "cell"
+      },
+      "e34": {
+        "name": "등기사항증명서 주소 동일",
+        "role": "cell"
+      },
+      "e35": {
+        "name": "일치",
+        "role": "cell"
+      },
+      "e36": {
+        "name": "건물·호실",
+        "role": "cell"
+      },
+      "e37": {
+        "name": "○○빌딩 1층 101호",
+        "role": "cell"
+      },
+      "e38": {
+        "name": "건축물대장 1층 101호",
+        "role": "cell"
+      },
+      "e39": {
+        "name": "일치",
+        "role": "cell"
+      },
+      "e4": {
+        "name": "로그아웃",
+        "role": "button"
+      },
+      "e40": {
+        "name": "면적",
+        "role": "cell"
+      },
+      "e41": {
+        "name": "66㎡",
+        "role": "cell"
+      },
+      "e42": {
+        "name": "건축물대장 전용면적 62.4㎡",
+        "role": "cell"
+      },
+      "e43": {
+        "name": "확인 필요",
+        "role": "cell"
+      },
+      "e44": {
+        "name": "용도",
+        "role": "cell"
+      },
+      "e45": {
+        "name": "근린생활시설 (판매)",
+        "role": "cell"
+      },
+      "e46": {
+        "name": "제2종 근린생활시설",
+        "role": "cell"
+      },
+      "e47": {
+        "name": "일치",
+        "role": "cell"
+      },
+      "e48": {
+        "name": "공개 승인 지도와 목록에 바로 공개해요",
+        "role": "radio"
+      },
+      "e49": {
+        "name": "수정 요청 코멘트와 함께 제공자에게 보완을 요청해요",
+        "role": "radio"
+      },
+      "e5": {
+        "name": "",
+        "role": "generic"
+      },
+      "e50": {
+        "name": "공개 보류 증빙이 부족해 비공개로 유지해요",
+        "role": "radio"
+      },
+      "e51": {
+        "name": "항목",
+        "role": "columnheader"
+      },
+      "e52": {
+        "name": "등록 정보",
+        "role": "columnheader"
+      },
+      "e53": {
+        "name": "증빙 자료 내용",
+        "role": "columnheader"
+      },
+      "e54": {
+        "name": "결과",
+        "role": "columnheader"
+      },
+      "e6": {
+        "name": "대시보드",
+        "role": "link"
+      },
+      "e7": {
+        "name": "공간 검수 12건",
+        "role": "link"
+      },
+      "e8": {
+        "name": "공간 등록 현황",
+        "role": "link"
+      },
+      "e9": {
+        "name": "신고 센터 3건",
+        "role": "link"
+      }
+    },
+    "snapshot": "- generic [ref=e1] clickable [onclick]\n  - link \"본문으로 건너뛰기\" [ref=e2]\n  - complementary\n    - StaticText \"다\"\n    - StaticText \"다시, 시흥\"\n    - StaticText \"운영 관리자\"\n    - navigation \"관리자 메뉴\" [ref=e3]\n      - link \"대시보드\" [ref=e6]\n        - StaticText \"대시보드\"\n      - link \"공간 검수 12건\" [ref=e7]\n        - StaticText \"공간 검수\"\n        - StaticText \"12\"\n      - link \"공간 등록 현황\" [ref=e8]\n        - StaticText \"공간 등록 현황\"\n      - link \"신고 센터 3건\" [ref=e9]\n        - StaticText \"신고 센터\"\n        - StaticText \"3\"\n      - link \"회원 관리\" [ref=e10]\n        - StaticText \"회원 관리\"\n    - StaticText \"admin_siheung\"\n    - StaticText \"Admin · 데모\"\n    - button \"로그아웃\" [ref=e4]\n  - main\n    - paragraph\n      - StaticText \"데모 모드 · 예시 데이터이며 서버와 연결되지 않았어요. 처리 결과는 이 탭에서만 유지돼요.\"\n    - sectionheader\n      - paragraph\n        - link \"공간 검수\" [ref=e21]\n        - StaticText \" › 검수 대기 · 접수 2026.10.21\"\n      - heading \"정왕역 인근 1층 코너 상가\" [level=1, ref=e11]\n      - button \"임시 저장\" [ref=e12]\n    - generic\n      - heading \"등록 정보와 증빙 자료 대조\" [level=2, ref=e13]\n      - paragraph\n        - StaticText \"다섯 항목이 제출한 증빙과 맞는지 확인해 주세요.\"\n      - table\n        - rowgroup\n          - row\n            - columnheader \"항목\" [ref=e51]\n            - columnheader \"등록 정보\" [ref=e52]\n            - columnheader \"증빙 자료 내용\" [ref=e53]\n            - columnheader \"결과\" [ref=e54]\n        - row\n          - cell \"제공 권한\" [ref=e28]\n          - cell \"소유자 본인 직접 제공\" [ref=e29]\n          - cell \"등기사항증명서 소유자 (본인 일치)\" [ref=e30]\n          - cell \"일치\" [ref=e31]\n        - row\n          - cell \"주소\" [ref=e32]\n          - cell \"시흥시 정왕동 ○○로 12\" [ref=e33]\n          - cell \"등기사항증명서 주소 동일\" [ref=e34]\n          - cell \"일치\" [ref=e35]\n        - row\n          - cell \"건물·호실\" [ref=e36]\n          - cell \"○○빌딩 1층 101호\" [ref=e37]\n          - cell \"건축물대장 1층 101호\" [ref=e38]\n          - cell \"일치\" [ref=e39]\n        - row\n          - cell \"면적\" [ref=e40]\n          - cell \"66㎡\" [ref=e41]\n          - cell \"건축물대장 전용면적 62.4㎡\" [ref=e42]\n          - cell \"확인 필요\" [ref=e43]\n        - row\n          - cell \"용도\" [ref=e44]\n          - cell \"근린생활시설 (판매)\" [ref=e45]\n          - cell \"제2종 근린생활시설\" [ref=e46]\n          - cell \"일치\" [ref=e47]\n      - button \"증빙 자료 미리보기\" [disabled, ref=e14]\n      - button \"건축물대장 조회\" [disabled, ref=e15]\n      - button \"등기사항 조회\" [disabled, ref=e16]\n      - paragraph\n        - StaticText \"증빙 미리보기·공공 데이터 조회는 서버 연동 후 제공돼요.\"\n    - generic\n      - heading \"대표 사진\" [level=2, ref=e17]\n      - image \"대표 사진 없음 (예시 데이터)\"\n      - paragraph\n        - StaticText \"제공자 김OO · 정왕 · 66㎡ · 1일 35,000원\"\n    - generic\n      - group \"처리 결과\"\n        - Legend\n          - StaticText \"처리 결과\"\n        - LabelText [ref=e22] clickable [cursor:pointer]\n          - radio \"공개 승인 지도와 목록에 바로 공개해요\" [checked=false, ref=e48]\n          - StaticText \"공개 승인\"\n          - StaticText \"지도와 목록에 바로 공개해요\"\n        - LabelText [ref=e23] clickable [cursor:pointer]\n          - radio \"수정 요청 코멘트와 함께 제공자에게 보완을 요청해요\" [checked=true, ref=e49]\n          - StaticText \"수정 요청\"\n          - StaticText \"코멘트와 함께 제공자에게 보완을 요청해요\"\n        - LabelText [ref=e24] clickable [cursor:pointer]\n          - radio \"공개 보류 증빙이 부족해 비공개로 유지해요\" [checked=false, ref=e50]\n          - StaticText \"공개 보류\"\n          - StaticText \"증빙이 부족해 비공개로 유지해요\"\n      - LabelText\n        - StaticText \"처리 사유 (제공자에게 전달돼요)\"\n      - textbox \"처리 사유 (제공자에게 전달돼요)\" [ref=e18]: 등록 면적과 증빙 면적을 다시 확인해 주세요.\n        - StaticText \"등록 면적과 증빙 면적을 다시 확인해 주세요.\"\n      - button \"수정 요청\" [ref=e19]\n    - generic [ref=e5] clickable [onclick]\n      - dialog \"수정 요청할까요?\" [ref=e20] clickable [onclick]\n        - heading \"수정 요청할까요?\" [level=2, ref=e25]\n        - paragraph\n          - StaticText \"정왕역 인근 1층 코너 상가 · 코멘트와 함께 제공자에게 보완을 요청해요\"\n          - LineBreak \"\\n\"\n          - StaticText \"사유: 등록 면적과 증빙 면적을 다시 확인해 주세요.\"\n          - LineBreak \"\\n\"\n          - StaticText \"데모 모드라 실제 서버에는 반영되지 않아요.\"\n        - button \"취소\" [ref=e26]\n        - button \"수정 요청\" [ref=e27]\n  - status",
+    "browserPageId": "97630a16-f2f8-47ef-8387-cfa8183aa7dd"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

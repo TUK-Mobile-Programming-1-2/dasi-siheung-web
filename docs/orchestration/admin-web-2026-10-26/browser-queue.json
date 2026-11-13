@@ -1,0 +1,482 @@
+{
+  "id": "cd4f9cc0-64e9-4518-a70e-01c6c6a550cd",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:4317/reviews",
+    "refs": {
+      "e1": {
+        "name": "",
+        "role": "generic"
+      },
+      "e10": {
+        "name": "공간 검수 대기",
+        "role": "heading"
+      },
+      "e100": {
+        "name": "공간명",
+        "role": "columnheader"
+      },
+      "e101": {
+        "name": "지역",
+        "role": "columnheader"
+      },
+      "e102": {
+        "name": "제공자",
+        "role": "columnheader"
+      },
+      "e103": {
+        "name": "증빙 자료",
+        "role": "columnheader"
+      },
+      "e104": {
+        "name": "상태",
+        "role": "columnheader"
+      },
+      "e105": {
+        "name": "동작",
+        "role": "columnheader"
+      },
+      "e106": {
+        "name": "정왕역 인근 1층 코너 상가 검수하기",
+        "role": "link"
+      },
+      "e107": {
+        "name": "배곧 아브뉴프랑 2층 201호 검수하기",
+        "role": "link"
+      },
+      "e108": {
+        "name": "거북섬 마리나 상가 B동 검수하기",
+        "role": "link"
+      },
+      "e109": {
+        "name": "오이도 빨강등대 1층 검수하기",
+        "role": "link"
+      },
+      "e11": {
+        "name": "전체 12",
+        "role": "button"
+      },
+      "e110": {
+        "name": "정왕 먹자골목 1층 검수하기",
+        "role": "link"
+      },
+      "e111": {
+        "name": "배곧 호수공원 앞 공방 검수하기",
+        "role": "link"
+      },
+      "e112": {
+        "name": "거북섬 해변 카페 2층 검수하기",
+        "role": "link"
+      },
+      "e113": {
+        "name": "정왕시장 입구 점포 검수하기",
+        "role": "link"
+      },
+      "e114": {
+        "name": "배곧 중앙공원 상가 3층 검수하기",
+        "role": "link"
+      },
+      "e115": {
+        "name": "정왕 원룸촌 1층 공실 검수하기",
+        "role": "link"
+      },
+      "e116": {
+        "name": "거북섬 요트장 창고 검수하기",
+        "role": "link"
+      },
+      "e117": {
+        "name": "배곧 학원가 2층 검수하기",
+        "role": "link"
+      },
+      "e12": {
+        "name": "검수 대기 9",
+        "role": "button"
+      },
+      "e13": {
+        "name": "보완 제출 3",
+        "role": "button"
+      },
+      "e14": {
+        "name": "공간명·제공자 검색",
+        "role": "searchbox"
+      },
+      "e15": {
+        "name": "10.21",
+        "role": "cell"
+      },
+      "e16": {
+        "name": "정왕역 인근 1층 코너 상가",
+        "role": "cell"
+      },
+      "e17": {
+        "name": "정왕",
+        "role": "cell"
+      },
+      "e18": {
+        "name": "김OO",
+        "role": "cell"
+      },
+      "e19": {
+        "name": "등기사항증명서",
+        "role": "cell"
+      },
+      "e2": {
+        "name": "본문으로 건너뛰기",
+        "role": "link"
+      },
+      "e20": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e21": {
+        "name": "정왕역 인근 1층 코너 상가 검수하기",
+        "role": "cell"
+      },
+      "e22": {
+        "name": "10.21",
+        "role": "cell"
+      },
+      "e23": {
+        "name": "배곧 아브뉴프랑 2층 201호",
+        "role": "cell"
+      },
+      "e24": {
+        "name": "배곧",
+        "role": "cell"
+      },
+      "e25": {
+        "name": "박OO",
+        "role": "cell"
+      },
+      "e26": {
+        "name": "임대차계약서",
+        "role": "cell"
+      },
+      "e27": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e28": {
+        "name": "배곧 아브뉴프랑 2층 201호 검수하기",
+        "role": "cell"
+      },
+      "e29": {
+        "name": "10.20",
+        "role": "cell"
+      },
+      "e3": {
+        "name": "관리자 메뉴",
+        "role": "navigation"
+      },
+      "e30": {
+        "name": "거북섬 마리나 상가 B동",
+        "role": "cell"
+      },
+      "e31": {
+        "name": "거북섬",
+        "role": "cell"
+      },
+      "e32": {
+        "name": "이OO",
+        "role": "cell"
+      },
+      "e33": {
+        "name": "보완 제출",
+        "role": "cell"
+      },
+      "e34": {
+        "name": "보완 제출",
+        "role": "cell"
+      },
+      "e35": {
+        "name": "거북섬 마리나 상가 B동 검수하기",
+        "role": "cell"
+      },
+      "e36": {
+        "name": "10.19",
+        "role": "cell"
+      },
+      "e37": {
+        "name": "오이도 빨강등대 1층",
+        "role": "cell"
+      },
+      "e38": {
+        "name": "오이도",
+        "role": "cell"
+      },
+      "e39": {
+        "name": "최OO",
+        "role": "cell"
+      },
+      "e4": {
+        "name": "로그아웃",
+        "role": "button"
+      },
+      "e40": {
+        "name": "등기사항증명서",
+        "role": "cell"
+      },
+      "e41": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e42": {
+        "name": "오이도 빨강등대 1층 검수하기",
+        "role": "cell"
+      },
+      "e43": {
+        "name": "10.18",
+        "role": "cell"
+      },
+      "e44": {
+        "name": "정왕 먹자골목 1층",
+        "role": "cell"
+      },
+      "e45": {
+        "name": "정왕",
+        "role": "cell"
+      },
+      "e46": {
+        "name": "정OO",
+        "role": "cell"
+      },
+      "e47": {
+        "name": "임대차계약서",
+        "role": "cell"
+      },
+      "e48": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e49": {
+        "name": "정왕 먹자골목 1층 검수하기",
+        "role": "cell"
+      },
+      "e5": {
+        "name": "대시보드",
+        "role": "link"
+      },
+      "e50": {
+        "name": "10.18",
+        "role": "cell"
+      },
+      "e51": {
+        "name": "배곧 호수공원 앞 공방",
+        "role": "cell"
+      },
+      "e52": {
+        "name": "배곧",
+        "role": "cell"
+      },
+      "e53": {
+        "name": "강OO",
+        "role": "cell"
+      },
+      "e54": {
+        "name": "등기사항증명서",
+        "role": "cell"
+      },
+      "e55": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e56": {
+        "name": "배곧 호수공원 앞 공방 검수하기",
+        "role": "cell"
+      },
+      "e57": {
+        "name": "10.17",
+        "role": "cell"
+      },
+      "e58": {
+        "name": "거북섬 해변 카페 2층",
+        "role": "cell"
+      },
+      "e59": {
+        "name": "거북섬",
+        "role": "cell"
+      },
+      "e6": {
+        "name": "공간 검수 12건",
+        "role": "link"
+      },
+      "e60": {
+        "name": "조OO",
+        "role": "cell"
+      },
+      "e61": {
+        "name": "보완 제출",
+        "role": "cell"
+      },
+      "e62": {
+        "name": "보완 제출",
+        "role": "cell"
+      },
+      "e63": {
+        "name": "거북섬 해변 카페 2층 검수하기",
+        "role": "cell"
+      },
+      "e64": {
+        "name": "10.17",
+        "role": "cell"
+      },
+      "e65": {
+        "name": "정왕시장 입구 점포",
+        "role": "cell"
+      },
+      "e66": {
+        "name": "정왕",
+        "role": "cell"
+      },
+      "e67": {
+        "name": "윤OO",
+        "role": "cell"
+      },
+      "e68": {
+        "name": "임대차계약서",
+        "role": "cell"
+      },
+      "e69": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e7": {
+        "name": "공간 등록 현황",
+        "role": "link"
+      },
+      "e70": {
+        "name": "정왕시장 입구 점포 검수하기",
+        "role": "cell"
+      },
+      "e71": {
+        "name": "10.16",
+        "role": "cell"
+      },
+      "e72": {
+        "name": "배곧 중앙공원 상가 3층",
+        "role": "cell"
+      },
+      "e73": {
+        "name": "배곧",
+        "role": "cell"
+      },
+      "e74": {
+        "name": "장OO",
+        "role": "cell"
+      },
+      "e75": {
+        "name": "등기사항증명서",
+        "role": "cell"
+      },
+      "e76": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e77": {
+        "name": "배곧 중앙공원 상가 3층 검수하기",
+        "role": "cell"
+      },
+      "e78": {
+        "name": "10.16",
+        "role": "cell"
+      },
+      "e79": {
+        "name": "정왕 원룸촌 1층 공실",
+        "role": "cell"
+      },
+      "e8": {
+        "name": "신고 센터 3건",
+        "role": "link"
+      },
+      "e80": {
+        "name": "정왕",
+        "role": "cell"
+      },
+      "e81": {
+        "name": "임OO",
+        "role": "cell"
+      },
+      "e82": {
+        "name": "등기사항증명서",
+        "role": "cell"
+      },
+      "e83": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e84": {
+        "name": "정왕 원룸촌 1층 공실 검수하기",
+        "role": "cell"
+      },
+      "e85": {
+        "name": "10.15",
+        "role": "cell"
+      },
+      "e86": {
+        "name": "거북섬 요트장 창고",
+        "role": "cell"
+      },
+      "e87": {
+        "name": "거북섬",
+        "role": "cell"
+      },
+      "e88": {
+        "name": "한OO",
+        "role": "cell"
+      },
+      "e89": {
+        "name": "보완 제출",
+        "role": "cell"
+      },
+      "e9": {
+        "name": "회원 관리",
+        "role": "link"
+      },
+      "e90": {
+        "name": "보완 제출",
+        "role": "cell"
+      },
+      "e91": {
+        "name": "거북섬 요트장 창고 검수하기",
+        "role": "cell"
+      },
+      "e92": {
+        "name": "10.15",
+        "role": "cell"
+      },
+      "e93": {
+        "name": "배곧 학원가 2층",
+        "role": "cell"
+      },
+      "e94": {
+        "name": "배곧",
+        "role": "cell"
+      },
+      "e95": {
+        "name": "오OO",
+        "role": "cell"
+      },
+      "e96": {
+        "name": "임대차계약서",
+        "role": "cell"
+      },
+      "e97": {
+        "name": "검수 대기",
+        "role": "cell"
+      },
+      "e98": {
+        "name": "배곧 학원가 2층 검수하기",
+        "role": "cell"
+      },
+      "e99": {
+        "name": "접수일",
+        "role": "columnheader"
+      }
+    },
+    "snapshot": "- generic [ref=e1] clickable [onclick]\n  - link \"본문으로 건너뛰기\" [ref=e2]\n  - complementary\n    - StaticText \"다\"\n    - StaticText \"다시, 시흥\"\n    - StaticText \"운영 관리자\"\n    - navigation \"관리자 메뉴\" [ref=e3]\n      - link \"대시보드\" [ref=e5]\n        - StaticText \"대시보드\"\n      - link \"공간 검수 12건\" [ref=e6]\n        - StaticText \"공간 검수\"\n        - StaticText \"12\"\n      - link \"공간 등록 현황\" [ref=e7]\n        - StaticText \"공간 등록 현황\"\n      - link \"신고 센터 3건\" [ref=e8]\n        - StaticText \"신고 센터\"\n        - StaticText \"3\"\n      - link \"회원 관리\" [ref=e9]\n        - StaticText \"회원 관리\"\n    - StaticText \"admin_siheung\"\n    - StaticText \"Admin · 데모\"\n    - button \"로그아웃\" [ref=e4]\n  - main\n    - paragraph\n      - StaticText \"데모 모드 · 예시 데이터이며 서버와 연결되지 않았어요. 처리 결과는 이 탭에서만 유지돼요.\"\n    - sectionheader\n      - heading \"공간 검수 대기\" [level=1, ref=e10]\n      - paragraph\n        - StaticText \"제공자가 제출한 공간과 권한 증빙을 확인해 공개 여부를 정해요.\"\n    - group \"상태 필터\"\n      - button \"전체 12\" [ref=e11]\n        - StaticText \"전체 12\"\n      - button \"검수 대기 9\" [ref=e12]\n        - StaticText \"검수 대기 9\"\n      - button \"보완 제출 3\" [ref=e13]\n        - StaticText \"보완 제출 3\"\n    - LabelText\n      - searchbox \"공간명·제공자 검색\" [ref=e14]\n    - table\n      - rowgroup\n        - row\n          - columnheader \"접수일\" [ref=e99]\n          - columnheader \"공간명\" [ref=e100]\n          - columnheader \"지역\" [ref=e101]\n          - columnheader \"제공자\" [ref=e102]\n          - columnheader \"증빙 자료\" [ref=e103]\n          - columnheader \"상태\" [ref=e104]\n          - columnheader \"동작\" [ref=e105]\n            - StaticText \"동작\"\n      - row\n        - cell \"10.21\" [ref=e15]\n        - cell \"정왕역 인근 1층 코너 상가\" [ref=e16]\n        - cell \"정왕\" [ref=e17]\n        - cell \"김OO\" [ref=e18]\n        - cell \"등기사항증명서\" [ref=e19]\n        - cell \"검수 대기\" [ref=e20]\n        - cell \"정왕역 인근 1층 코너 상가 검수하기\" [ref=e21]\n          - link \"정왕역 인근 1층 코너 상가 검수하기\" [ref=e106]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.21\" [ref=e22]\n        - cell \"배곧 아브뉴프랑 2층 201호\" [ref=e23]\n        - cell \"배곧\" [ref=e24]\n        - cell \"박OO\" [ref=e25]\n        - cell \"임대차계약서\" [ref=e26]\n        - cell \"검수 대기\" [ref=e27]\n        - cell \"배곧 아브뉴프랑 2층 201호 검수하기\" [ref=e28]\n          - link \"배곧 아브뉴프랑 2층 201호 검수하기\" [ref=e107]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.20\" [ref=e29]\n        - cell \"거북섬 마리나 상가 B동\" [ref=e30]\n        - cell \"거북섬\" [ref=e31]\n        - cell \"이OO\" [ref=e32]\n        - cell \"보완 제출\" [ref=e33]\n        - cell \"보완 제출\" [ref=e34]\n        - cell \"거북섬 마리나 상가 B동 검수하기\" [ref=e35]\n          - link \"거북섬 마리나 상가 B동 검수하기\" [ref=e108]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.19\" [ref=e36]\n        - cell \"오이도 빨강등대 1층\" [ref=e37]\n        - cell \"오이도\" [ref=e38]\n        - cell \"최OO\" [ref=e39]\n        - cell \"등기사항증명서\" [ref=e40]\n        - cell \"검수 대기\" [ref=e41]\n        - cell \"오이도 빨강등대 1층 검수하기\" [ref=e42]\n          - link \"오이도 빨강등대 1층 검수하기\" [ref=e109]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.18\" [ref=e43]\n        - cell \"정왕 먹자골목 1층\" [ref=e44]\n        - cell \"정왕\" [ref=e45]\n        - cell \"정OO\" [ref=e46]\n        - cell \"임대차계약서\" [ref=e47]\n        - cell \"검수 대기\" [ref=e48]\n        - cell \"정왕 먹자골목 1층 검수하기\" [ref=e49]\n          - link \"정왕 먹자골목 1층 검수하기\" [ref=e110]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.18\" [ref=e50]\n        - cell \"배곧 호수공원 앞 공방\" [ref=e51]\n        - cell \"배곧\" [ref=e52]\n        - cell \"강OO\" [ref=e53]\n        - cell \"등기사항증명서\" [ref=e54]\n        - cell \"검수 대기\" [ref=e55]\n        - cell \"배곧 호수공원 앞 공방 검수하기\" [ref=e56]\n          - link \"배곧 호수공원 앞 공방 검수하기\" [ref=e111]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.17\" [ref=e57]\n        - cell \"거북섬 해변 카페 2층\" [ref=e58]\n        - cell \"거북섬\" [ref=e59]\n        - cell \"조OO\" [ref=e60]\n        - cell \"보완 제출\" [ref=e61]\n        - cell \"보완 제출\" [ref=e62]\n        - cell \"거북섬 해변 카페 2층 검수하기\" [ref=e63]\n          - link \"거북섬 해변 카페 2층 검수하기\" [ref=e112]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.17\" [ref=e64]\n        - cell \"정왕시장 입구 점포\" [ref=e65]\n        - cell \"정왕\" [ref=e66]\n        - cell \"윤OO\" [ref=e67]\n        - cell \"임대차계약서\" [ref=e68]\n        - cell \"검수 대기\" [ref=e69]\n        - cell \"정왕시장 입구 점포 검수하기\" [ref=e70]\n          - link \"정왕시장 입구 점포 검수하기\" [ref=e113]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.16\" [ref=e71]\n        - cell \"배곧 중앙공원 상가 3층\" [ref=e72]\n        - cell \"배곧\" [ref=e73]\n        - cell \"장OO\" [ref=e74]\n        - cell \"등기사항증명서\" [ref=e75]\n        - cell \"검수 대기\" [ref=e76]\n        - cell \"배곧 중앙공원 상가 3층 검수하기\" [ref=e77]\n          - link \"배곧 중앙공원 상가 3층 검수하기\" [ref=e114]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.16\" [ref=e78]\n        - cell \"정왕 원룸촌 1층 공실\" [ref=e79]\n        - cell \"정왕\" [ref=e80]\n        - cell \"임OO\" [ref=e81]\n        - cell \"등기사항증명서\" [ref=e82]\n        - cell \"검수 대기\" [ref=e83]\n        - cell \"정왕 원룸촌 1층 공실 검수하기\" [ref=e84]\n          - link \"정왕 원룸촌 1층 공실 검수하기\" [ref=e115]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.15\" [ref=e85]\n        - cell \"거북섬 요트장 창고\" [ref=e86]\n        - cell \"거북섬\" [ref=e87]\n        - cell \"한OO\" [ref=e88]\n        - cell \"보완 제출\" [ref=e89]\n        - cell \"보완 제출\" [ref=e90]\n        - cell \"거북섬 요트장 창고 검수하기\" [ref=e91]\n          - link \"거북섬 요트장 창고 검수하기\" [ref=e116]\n            - StaticText \"검수하기\"\n      - row\n        - cell \"10.15\" [ref=e92]\n        - cell \"배곧 학원가 2층\" [ref=e93]\n        - cell \"배곧\" [ref=e94]\n        - cell \"오OO\" [ref=e95]\n        - cell \"임대차계약서\" [ref=e96]\n        - cell \"검수 대기\" [ref=e97]\n        - cell \"배곧 학원가 2층 검수하기\" [ref=e98]\n          - link \"배곧 학원가 2층 검수하기\" [ref=e117]\n            - StaticText \"검수하기\"\n  - status",
+    "browserPageId": "97630a16-f2f8-47ef-8387-cfa8183aa7dd"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

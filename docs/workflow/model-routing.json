@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "verifiedOfficialDocsDate": "2026-10-27",
+  "policy": "AI_ORCHESTRA.md",
+  "models": [
+    {
+      "id": "gpt-6.1-sol",
+      "provider": "openai",
+      "roles": [
+        "coordinator-preferred",
+        "contract-review",
+        "implementation-fallback"
+      ],
+      "defaultEffort": "medium",
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "intendedAdapter": "codex",
+      "adapterVerification": "not launch-tested in this setup"
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "openai",
+      "roles": [
+        "browser-qa",
+        "independent-review"
+      ],
+      "defaultEffort": "medium",
+      "supportedEfforts": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "adapterVerification": "Orca receipt reports Terra/medium and turn_started; no independent provider attestation",
+      "intendedAdapter": "codex"
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "google",
+      "roles": [
+        "bounded-investigation",
+        "drafts"
+      ],
+      "defaultEffort": "medium",
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "parameter": "thinking_level",
+      "adapterVerification": "not launch-tested in this setup",
+      "intendedAdapter": "antigravity"
+    },
+    {
+      "id": "gemini-4-argon",
+      "userAlias": "gemini4 agron",
+      "provider": "google",
+      "roles": [
+        "deep-independent-review",
+        "architecture"
+      ],
+      "defaultEffort": "medium",
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "parameter": "thinking_level",
+      "adapterVerification": "not launch-tested in this setup",
+      "intendedAdapter": "antigravity"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "roles": [
+        "implementation-default"
+      ],
+      "defaultEffort": "medium",
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "adapterVerification": "not launch-tested in this setup",
+      "intendedAdapter": "claude"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "anthropic",
+      "roles": [
+        "complex-implementation",
+        "deep-debugging"
+      ],
+      "defaultEffort": "high",
+      "supportedEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "adapterVerification": "not launch-tested in this setup",
+      "intendedAdapter": "claude"
+    }
+  ],
+  "execution": {
+    "engine": "orca-orchestration-only",
+    "startOnDemand": true,
+    "oneWriterPerFile": true,
+    "reviewersReportOnly": true,
+    "silentModelFallback": false,
+    "globalDefaultsModified": false
+  },
+  "activeCoordinator": {
+    "model": "inherited current session; exact model not independently established",
+    "preferredModel": "gpt-6.1-sol",
+    "liveSwitchPerformed": false
+  }
+}

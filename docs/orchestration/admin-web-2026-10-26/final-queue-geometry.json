@@ -1,0 +1,11 @@
+{
+  "id": "a0a9d7ca-3c9a-4c4f-b6a6-58749c953330",
+  "ok": true,
+  "result": {
+    "result": "{\"url\":\"/reviews\",\"width\":390,\"doc\":390,\"nav\":[\"대시보드\",\"공간 검수 12건\",\"공간 등록 현황\",\"신고 센터 3건\",\"회원 관리\"],\"images\":[{\"src\":\"http://localhost:4317/icons/light/home.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/light/shield-active.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/light/store.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/light/flag.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/light/users.svg\",\"w\":20,\"h\":20,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/light/logout.svg\",\"w\":18,\"h\":18,\"loaded\":true},{\"src\":\"http://localhost:4317/icons/light/search.svg\",\"w\":18,\"h\":18,\"loaded\":true}]}",
+    "origin": "http://localhost:4317/reviews"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

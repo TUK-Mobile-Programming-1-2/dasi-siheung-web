@@ -1,0 +1,44 @@
+{
+  "actualLivePing": true,
+  "backendRequests": [
+    {
+      "url": "https://port-0-dasi-siheung-backend-mvi7gzqc5a140e65.sel3.cloudtype.app/api/v1/system/ping",
+      "method": "GET",
+      "body": null,
+      "hasCookie": false,
+      "hasAuthorization": false
+    },
+    {
+      "url": "https://port-0-dasi-siheung-backend-mvi7gzqc5a140e65.sel3.cloudtype.app/api/v1/system/ping",
+      "method": "GET",
+      "body": null,
+      "hasCookie": false,
+      "hasAuthorization": false
+    },
+    {
+      "url": "https://port-0-dasi-siheung-backend-mvi7gzqc5a140e65.sel3.cloudtype.app/api/v1/system/ping",
+      "method": "GET",
+      "body": null,
+      "hasCookie": false,
+      "hasAuthorization": false
+    }
+  ],
+  "consoleErrors": [],
+  "checks": {
+    "pingDoesNotAuthenticateOrSendCredentials": true,
+    "existingDemoRemainsMock": true,
+    "stubbedHttpFailureAndRetry": true
+  },
+  "liveHttp": 200,
+  "liveResponse": {
+    "success": true,
+    "data": {
+      "status": "OK",
+      "serverTime": "2026-10-27T21:23:03.131951389+09:00"
+    }
+  },
+  "mobileGeometry": {
+    "viewport": 390,
+    "document": 390
+  }
+}

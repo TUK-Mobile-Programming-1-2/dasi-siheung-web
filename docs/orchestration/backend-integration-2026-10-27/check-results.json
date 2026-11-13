@@ -1,0 +1,26 @@
+{
+  "build": {
+    "exitCode": 0,
+    "log": "build.log",
+    "includesTypecheck": true
+  },
+  "test": {
+    "exitCode": 0,
+    "passed": 26,
+    "log": "test.log"
+  },
+  "browser": {
+    "exitCode": 0,
+    "result": "browser-result.json",
+    "livePingHttp": 200,
+    "stubbedRetrySeparate": true
+  },
+  "gitDiffCheck": {
+    "exitCode": 0
+  },
+  "previewCleanup": {
+    "session": 52475,
+    "exitCode": 130,
+    "action": "stopped only own preview"
+  }
+}

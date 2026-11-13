@@ -1,0 +1,34 @@
+{
+  "id": "05c783b9-0a95-47dc-837a-9b717a44f5bc",
+  "ok": true,
+  "result": {
+    "origin": "http://localhost:4317/reviews/sp-101",
+    "refs": {
+      "e1": {
+        "name": "",
+        "role": "generic"
+      },
+      "e2": {
+        "name": "공개 승인할까요?",
+        "role": "dialog"
+      },
+      "e3": {
+        "name": "공개 승인할까요?",
+        "role": "heading"
+      },
+      "e4": {
+        "name": "취소",
+        "role": "button"
+      },
+      "e5": {
+        "name": "공개 승인",
+        "role": "button"
+      }
+    },
+    "snapshot": "- generic\n  - generic [ref=e1] clickable [onclick]\n    - dialog \"공개 승인할까요?\" [ref=e2] clickable [onclick]\n      - heading \"공개 승인할까요?\" [level=2, ref=e3]\n      - paragraph\n        - StaticText \"정왕역 인근 1층 코너 상가 · 지도와 목록에 바로 공개해요\"\n        - LineBreak \"\\n\"\n        - StaticText \"데모 모드라 실제 서버에는 반영되지 않아요.\"\n      - button \"취소\" [ref=e4]\n      - button \"공개 승인\" [ref=e5]",
+    "browserPageId": "97630a16-f2f8-47ef-8387-cfa8183aa7dd"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

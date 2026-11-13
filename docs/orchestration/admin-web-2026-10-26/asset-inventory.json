@@ -1,0 +1,194 @@
+[
+  {
+    "path": "public/icons/.claude-flow/policy/ledger-anchors.json",
+    "bytes": 266
+  },
+  {
+    "path": "public/icons/.claude-flow/policy/state.json",
+    "bytes": 1702
+  },
+  {
+    "path": "public/icons/dark/chevron.svg",
+    "bytes": 312,
+    "rootDimensions": {
+      "width": "16",
+      "height": "16"
+    }
+  },
+  {
+    "path": "public/icons/dark/flag-sm.svg",
+    "bytes": 341,
+    "rootDimensions": {
+      "width": "18",
+      "height": "18"
+    }
+  },
+  {
+    "path": "public/icons/dark/flag.svg",
+    "bytes": 377,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/dark/home-active.svg",
+    "bytes": 434,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/dark/home.svg",
+    "bytes": 434,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/dark/logout.svg",
+    "bytes": 358,
+    "rootDimensions": {
+      "width": "18",
+      "height": "18"
+    }
+  },
+  {
+    "path": "public/icons/dark/search.svg",
+    "bytes": 826,
+    "rootDimensions": {
+      "width": "18",
+      "height": "18"
+    }
+  },
+  {
+    "path": "public/icons/dark/shield-active.svg",
+    "bytes": 406,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/dark/shield.svg",
+    "bytes": 406,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/dark/store.svg",
+    "bytes": 430,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/dark/users.svg",
+    "bytes": 1170,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/chevron.svg",
+    "bytes": 312,
+    "rootDimensions": {
+      "width": "16",
+      "height": "16"
+    }
+  },
+  {
+    "path": "public/icons/light/flag-sm.svg",
+    "bytes": 341,
+    "rootDimensions": {
+      "width": "18",
+      "height": "18"
+    }
+  },
+  {
+    "path": "public/icons/light/flag.svg",
+    "bytes": 377,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/home-active.svg",
+    "bytes": 434,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/home.svg",
+    "bytes": 434,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/logout.svg",
+    "bytes": 358,
+    "rootDimensions": {
+      "width": "18",
+      "height": "18"
+    }
+  },
+  {
+    "path": "public/icons/light/search.svg",
+    "bytes": 826,
+    "rootDimensions": {
+      "width": "18",
+      "height": "18"
+    }
+  },
+  {
+    "path": "public/icons/light/shield-active.svg",
+    "bytes": 406,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/shield.svg",
+    "bytes": 406,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/store.svg",
+    "bytes": 430,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/icons/light/users.svg",
+    "bytes": 1170,
+    "rootDimensions": {
+      "width": "20",
+      "height": "20"
+    }
+  },
+  {
+    "path": "public/logo.png",
+    "bytes": 566800
+  },
+  {
+    "path": "public/robots.txt",
+    "bytes": 26
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "success": true,
+  "data": {
+    "content": [
+      {
+        "id": 90,
+        "title": "정왕 원룸촌 1층 공실",
+        "region": "JEONGWANG",
+        "address": "경기도 시흥시 정왕동 9",
+        "status": "ON_HOLD",
+        "providerName": "임제공",
+        "proofCount": 0,
+        "photoCount": 2,
+        "createdAt": "2026-10-20T10:00:00",
+        "updatedAt": "2026-10-25T13:10:00"
+      }
+    ],
+    "page": 0,
+    "size": 20,
+    "totalElements": 1,
+    "totalPages": 1,
+    "hasNext": false
+  }
+}

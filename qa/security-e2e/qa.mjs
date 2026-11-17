@@ -8,6 +8,7 @@ const OUT = new URL('../../.cache/qa-logs/', import.meta.url)
 mkdirSync(OUT, { recursive: true })
 
 const m = startMcp()
+try {
 const init = await m.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'dasi-security-qa', version: '1' } })
 m.notify('notifications/initialized')
 const { tools } = await m.request('tools/list')
@@ -108,10 +109,12 @@ await run('Q1', 'Query/state manipulation: ?mock=error only toggles demo error s
   const recovered = await page.getByText('검수 대기 목록').isVisible();
   await go('/reviews/sp-102'); await page.getByRole('radio', { name: /공개 보류/ }).check();
   const ta = page.getByLabel(/처리 사유/);
-  await ta.fill('가'.repeat(9)); await page.getByRole('button', { name: '공개 보류' }).click(); const tooShortDialog = await page.getByRole('dialog').count();
-  await ta.evaluate((el) => el.removeAttribute('maxlength')); await ta.fill('가'.repeat(501)); await page.getByRole('button', { name: '공개 보류' }).click(); const tooLongDialog = await page.getByRole('dialog').count();
-  const maxlength = await ta.getAttribute('maxlength');
-  return JSON.stringify({ pass: recovered && tooShortDialog === 0 && tooLongDialog === 0, errorStateShownInDev: err, recovered, tooShortDialog, tooLongDialog, maxlengthAfterRemoval: maxlength }) }`)
+  await ta.fill('   '); await page.getByRole('button', { name: '공개 보류' }).click(); const blankDialog = await page.getByRole('dialog').count();
+  await ta.fill('가'.repeat(1000)); await page.getByRole('button', { name: '공개 보류' }).click(); const boundaryDialog = await page.getByRole('dialog').count();
+  if (boundaryDialog) await page.keyboard.press('Escape');
+  await ta.evaluate((el) => el.removeAttribute('maxlength')); await ta.fill('가'.repeat(1001)); await page.getByRole('button', { name: '공개 보류' }).click(); const tooLongDialog = await page.getByRole('dialog').count();
+  if (tooLongDialog) await page.keyboard.press('Escape');
+  return JSON.stringify({ pass: recovered && blankDialog === 0 && boundaryDialog === 1 && tooLongDialog === 0, errorStateShownInDev: err, recovered, blankDialog, boundaryDialog, tooLongDialog }) }`)
 
 await run('M1', 'Modal: no confirm bypass, inert background, Esc cancels, double/rapid submit processes once', `async (page) => { ${H}
   await demo(); await go('/reviews/sp-104');
@@ -166,4 +169,5 @@ m.close()
 const summary = { base: BASE, server: init.serverInfo, protocol: init.protocolVersion, toolCount: tools.length, ranAt: new Date().toISOString(), passed: results.filter((r) => r.pass).length, total: results.length, results }
 writeFileSync(new URL('security-e2e-results.json', OUT), JSON.stringify(summary, null, 2))
 console.log(`${summary.passed}/${summary.total} passed -> .cache/qa-logs/security-e2e-results.json`)
-process.exit(summary.passed === summary.total ? 0 : 1)
+process.exitCode = summary.passed === summary.total ? 0 : 1
+} finally { m.close() }

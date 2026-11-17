@@ -1,3 +1,4 @@
+import { useModalFocus } from './useModalFocus'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -32,15 +33,9 @@ export function MemberSuspendModal({
   const titleId = useId()
   const daysId = useId()
 
+  useModalFocus()
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    const root = document.getElementById('root') ?? document.body.firstElementChild
-    root?.setAttribute('inert', '')
     ref.current?.querySelector<HTMLElement>('select, button')?.focus()
-    return () => {
-      root?.removeAttribute('inert')
-      if (opener?.isConnected) opener.focus()
-    }
   }, [])
 
   const onKeyDown = (e: KeyboardEvent) => {

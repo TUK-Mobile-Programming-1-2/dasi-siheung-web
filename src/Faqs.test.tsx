@@ -1,9 +1,10 @@
+import { ConfirmDialog } from './ui'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { callApi, type FaqItem } from './adminApi'
+import { ApiError, callApi, type FaqItem } from './adminApi'
 import { mockApi } from './data'
-import { DemoFaqs, FaqsView, LiveFaqs } from './Faqs'
+import { DemoFaqs, FaqsView, FaqFormModal, LiveFaqs } from './Faqs'
 import { SessionProvider } from './sessionContext'
 import { FakeServer, json } from './testSupport'
 
@@ -154,8 +155,8 @@ describe('FaqsView component', () => {
 
     // Fill fields
     await user.selectOptions(within(dialog).getByLabelText('분류'), 'COMMUNITY')
-    await user.type(within(dialog).getByLabelText(/질문/), '  비매너 사용자는 어떻게 하나요?  ')
-    await user.type(within(dialog).getByLabelText(/답변/), '  신고 버튼을 눌러주세요.  ')
+    await user.type(within(dialog).getByLabelText(/^질문/), '  비매너 사용자는 어떻게 하나요?  ')
+    await user.type(within(dialog).getByLabelText(/^답변/), '  신고 버튼을 눌러주세요.  ')
 
     await user.click(within(dialog).getByRole('button', { name: '추가하기' }))
     expect(onCreate).toHaveBeenCalledWith({
@@ -188,7 +189,7 @@ describe('FaqsView component', () => {
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('heading', { name: '자주 묻는 질문 수정' })).toBeInTheDocument()
 
-    const qInput = within(dialog).getByLabelText(/질문/)
+    const qInput = within(dialog).getByLabelText(/^질문/)
     expect(qInput).toHaveValue('결제는 어떻게 하나요?')
     await user.clear(qInput)
     await user.type(qInput, '대관료 결제는 언제 하나요?')
@@ -374,8 +375,8 @@ describe('LiveFaqs integration with server responses', () => {
     await user.click(screen.getByRole('button', { name: '새 질문 추가' }))
     const dialog = screen.getByRole('dialog')
     await user.selectOptions(within(dialog).getByLabelText('분류'), 'ETC')
-    await user.type(within(dialog).getByLabelText(/질문/), '새로운 질문')
-    await user.type(within(dialog).getByLabelText(/답변/), '새로운 답변')
+    await user.type(within(dialog).getByLabelText(/^질문/), '새로운 질문')
+    await user.type(within(dialog).getByLabelText(/^답변/), '새로운 답변')
     await user.click(within(dialog).getByRole('button', { name: '추가하기' }))
 
     expect(await screen.findByText('새로운 질문')).toBeInTheDocument()
@@ -384,7 +385,7 @@ describe('LiveFaqs integration with server responses', () => {
     // 2. Update FAQ
     await user.click(screen.getByRole('button', { name: '새로운 질문 수정' }))
     const editDialog = screen.getByRole('dialog')
-    const qInput = within(editDialog).getByLabelText(/질문/)
+    const qInput = within(editDialog).getByLabelText(/^질문/)
     await user.clear(qInput)
     await user.type(qInput, '수정된 질문')
     await user.click(within(editDialog).getByRole('button', { name: '수정 완료' }))
@@ -496,8 +497,8 @@ describe('DemoFaqs works in demo mode', () => {
     await user.click(screen.getByRole('button', { name: '새 질문 추가' }))
     const dialog = screen.getByRole('dialog')
     await user.selectOptions(within(dialog).getByLabelText('분류'), 'ETC')
-    await user.type(within(dialog).getByLabelText(/질문/), '데모 질문')
-    await user.type(within(dialog).getByLabelText(/답변/), '데모 답변')
+    await user.type(within(dialog).getByLabelText(/^질문/), '데모 질문')
+    await user.type(within(dialog).getByLabelText(/^답변/), '데모 답변')
     await user.click(within(dialog).getByRole('button', { name: '추가하기' }))
 
     expect(await screen.findByText('데모 질문')).toBeInTheDocument()
@@ -506,7 +507,7 @@ describe('DemoFaqs works in demo mode', () => {
     // Edit demo question
     await user.click(screen.getByRole('button', { name: '데모 질문 수정' }))
     const editDialog = screen.getByRole('dialog')
-    const qInput = within(editDialog).getByLabelText(/질문/)
+    const qInput = within(editDialog).getByLabelText(/^질문/)
     await user.clear(qInput)
     await user.type(qInput, '수정된 데모 질문')
     await user.click(within(editDialog).getByRole('button', { name: '수정 완료' }))
@@ -518,4 +519,83 @@ describe('DemoFaqs works in demo mode', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '삭제' }))
     await waitFor(() => expect(screen.queryByText('수정된 데모 질문')).not.toBeInTheDocument())
   })
+})
+
+ test('unknown FAQ create outcome blocks resubmission', async () => {
+ const user = userEvent.setup()
+ const submit = vi.fn().mockRejectedValue(new ApiError('network', 'Lost response', {outcomeUnknown:true}))
+ render(<FaqFormModal initial={null} busy={false} onClose={vi.fn()} onSubmit={submit} />)
+ await user.type(screen.getByRole('textbox',{name:/^질문/}), '질문')
+ await user.type(screen.getByLabelText(/^답변/), '답변')
+ await user.click(screen.getByRole('button', {name:'추가하기'}))
+ expect(screen.getByRole('button', {name:'추가하기'})).toBeDisabled()
+ })
+
+test('FAQ delete rejection is displayed in the confirmation dialog', async () => {
+ const user=userEvent.setup()
+ render(<MemoryRouter><FaqsView faqs={[sampleFaqs[0]]} loading={false} error={null} onRetry={vi.fn()} onCreate={vi.fn()} onUpdate={vi.fn()} onDelete={vi.fn().mockRejectedValue(new Error('failed'))} onReorder={vi.fn()}/></MemoryRouter>)
+ await user.click(screen.getByRole('button',{name:/삭제/}))
+ const dialog=screen.getByRole('dialog')
+ await user.click(within(dialog).getByRole('button',{name:'삭제'}))
+ expect(await within(dialog).findByRole('alert')).toHaveTextContent('삭제하지 못했어요')
+})
+
+test('unknown create locks the view until a successful list refresh replaces data', async () => {
+ const user=userEvent.setup(), retry=vi.fn(), create=vi.fn().mockRejectedValue(new ApiError('network','lost',{outcomeUnknown:true}))
+ const props={faqs:sampleFaqs,loading:false,error:null,onRetry:retry,onCreate:create,onUpdate:vi.fn(),onDelete:vi.fn(),onReorder:vi.fn()}
+ const view=render(<MemoryRouter><FaqsView {...props}/></MemoryRouter>)
+ await user.click(screen.getByRole('button',{name:'새 질문 추가'}))
+ await user.type(screen.getByRole('textbox',{name:/^질문/}),'새 질문')
+ await user.type(screen.getByLabelText(/^답변/),'새 답변')
+ await user.click(screen.getByRole('button',{name:'추가하기'}))
+ await user.click(screen.getByRole('button',{name:'취소'}))
+ expect(screen.getByRole('button',{name:'새 질문 추가'})).toBeDisabled()
+ await user.click(screen.getByRole('button',{name:'목록 새로고침'}))
+ expect(retry).toHaveBeenCalledOnce()
+ expect(screen.getByRole('button',{name:'새 질문 추가'})).toBeDisabled()
+ view.rerender(<MemoryRouter><FaqsView {...props} faqs={[...sampleFaqs,{...sampleFaqs[0],id:99,question:'새 질문'}]}/></MemoryRouter>)
+ expect(screen.getByRole('button',{name:'새 질문 추가'})).toBeEnabled()
+ expect(create).toHaveBeenCalledOnce()
+})
+
+test('FAQ disabled submit keeps keyboard focus inside during busy and unknown outcome', async () => {
+ const user=userEvent.setup(), close=vi.fn()
+ const submit=vi.fn().mockRejectedValue(new ApiError('network','lost',{outcomeUnknown:true}))
+ const props={initial:null,busy:false,onClose:close,onSubmit:submit}
+ const view=render(<FaqFormModal {...props}/>)
+ await user.type(screen.getByRole('textbox',{name:/^질문/}),'질문')
+ await user.type(screen.getByRole('textbox',{name:/^답변/}),'답변')
+ const button=screen.getByRole('button',{name:'추가하기'})
+ button.focus()
+ view.rerender(<FaqFormModal {...props} busy/>)
+ expect(screen.getByRole('dialog')).toHaveFocus()
+ await user.keyboard('{Escape}{Tab}')
+ expect(close).not.toHaveBeenCalled()
+ expect(screen.getByRole('dialog')).toHaveFocus()
+ view.rerender(<FaqFormModal {...props}/>)
+ await user.click(button)
+ expect(button).toBeDisabled()
+ expect(screen.getByRole('dialog')).toHaveFocus()
+ await user.tab({shift:true})
+ expect(screen.getByRole('button',{name:'취소'})).toHaveFocus()
+ await user.tab()
+ expect(screen.getByLabelText('분류')).toHaveFocus()
+ await user.keyboard('{Escape}')
+ expect(close).toHaveBeenCalledOnce()
+})
+
+test('FAQ deletion confirmation keeps focus through busy and result-unknown lock', async () => {
+ const user=userEvent.setup(), cancel=vi.fn()
+ const props={title:'삭제 확인',body:'내용',confirmLabel:'삭제',busy:false,onCancel:cancel,onConfirm:vi.fn()}
+ const view=render(<ConfirmDialog {...props}/>)
+ screen.getByRole('button',{name:'삭제'}).focus()
+ view.rerender(<ConfirmDialog {...props} busy/>)
+ expect(screen.getByRole('dialog')).toHaveFocus()
+ await user.keyboard('{Escape}{Tab}')
+ expect(cancel).not.toHaveBeenCalled()
+ view.rerender(<ConfirmDialog {...props} confirmDisabled/>)
+ await user.tab({shift:true})
+ expect(screen.getByRole('button',{name:'취소'})).toHaveFocus()
+ await user.keyboard('{Escape}')
+ expect(cancel).toHaveBeenCalledOnce()
 })

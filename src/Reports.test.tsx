@@ -5,7 +5,7 @@ import { callApi, type ReportItem } from './adminApi'
 import { mockApi } from './data'
 import { DemoReports, LiveReports, ReportDetailModal, ReportsView } from './Reports'
 import { SessionProvider } from './sessionContext'
-import { FakeServer, json } from './testSupport'
+import { FakeServer, json, pageOf } from './testSupport'
 
 const sampleReports: ReportItem[] = [
   {
@@ -406,4 +406,27 @@ describe('LiveReports integration', () => {
     expect(screen.getByText('신고 조치를 완료했어요.')).toBeInTheDocument()
     expect(onInvalidate).toHaveBeenCalledTimes(1)
   })
+})
+
+test('failed report detail never opens action dialog', async () => {
+ const user = userEvent.setup()
+ render(<MemoryRouter><ReportsView reports={[sampleReports[0]]} loading={false} error={null} onReload={vi.fn()} onResolveReport={vi.fn()} busyId={null} onOpenReportDetail={vi.fn().mockRejectedValue(new Error('detail failed'))} /></MemoryRouter>)
+ await user.click(screen.getByRole('button', {name:'검토 및 조치'}))
+ expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+ expect(screen.getByRole('alert')).toHaveTextContent('상세')
+})
+
+test('server reports page 2 and status filter remain reachable beyond 50 records', async () => {
+ const user = userEvent.setup()
+ const records=Array.from({length:51},(_,i)=>({...sampleReports[0],id:i+1,targetSummary:'신고'+(i+1)}))
+ const server=new FakeServer().on('GET /api/v1/admin/reports',r=>json(pageOf(records,r.query)))
+ server.install()
+ const session={getState:()=>({status:'authenticated',member:{id:1,email:'a@b.c',name:'admin',role:'ADMIN'}}),subscribe:()=>()=>{},request:(spec:any)=>callApi({...spec,token:'fake'}),login:vi.fn(),logout:vi.fn(),cancelLogin:vi.fn()}
+ render(<MemoryRouter><SessionProvider session={session as any}><LiveReports/></SessionProvider></MemoryRouter>)
+ await user.click(await screen.findByRole('button',{name:'다음 페이지'}))
+ expect(await screen.findByText('신고51')).toBeInTheDocument()
+ expect(server.to('GET /api/v1/admin/reports')[1].query.get('page')).toBe('1')
+ await user.click(screen.getByRole('tab',{name:/기각/}))
+ await waitFor(()=>expect(server.to('GET /api/v1/admin/reports').at(-1)?.query.get('status')).toBe('DISMISSED'))
+ expect(server.to('GET /api/v1/admin/reports').at(-1)?.query.get('page')).toBe('0')
 })

@@ -8,6 +8,7 @@ import { LiveDashboard, LiveLayout, LiveQueue, LiveReviewRoute, LiveSpaces } fro
 import { DemoFaqs, LiveFaqs } from './Faqs'
 import { DemoReports, LiveReports } from './Reports'
 import { DemoMembers, LiveMembers } from './Members'
+import { LiveInquiries } from './Inquiries'
 import { Badge, ConfirmDialog, Icon, NotFound, Pending, Shell, useTitle, useToast } from './ui'
 
 const DEMO_KEY = 'dasi-admin-demo'
@@ -119,7 +120,7 @@ function DemoShell({ children }: { children: ReactNode }) {
 // ---------- ADM-00 로그인 ----------
 
 type LoginErrors = { email?: string; pw?: string; form?: string }
-const SAFE_DESTINATION = /^\/(dashboard|reviews(?:\/[^/?#]+)?|spaces|reports|members|faqs)(?:[?#].*)?$/
+const SAFE_DESTINATION = /^\/(dashboard|reviews(?:\/[^/?#]+)?|spaces|reports|members|faqs|inquiries)(?:[?#].*)?$/
 
 function loginErrors(e: unknown): LoginErrors {
   if (!(e instanceof ApiError)) return { form: '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.' }
@@ -507,6 +508,7 @@ export default function App() {
           <Route path="/reviews/:id" element={<Pick live={<LiveReviewRoute />} demo={<ReviewRoute />} />} />
           <Route path="/spaces" element={<Pick live={<LiveSpaces />} demo={<Pending name="공간 등록 현황" />} />} />
           <Route path="/reports" element={<Pick live={<LiveReports />} demo={<DemoReports />} />} />
+          <Route path="/inquiries" element={<Pick live={<LiveInquiries />} demo={<Pending name="1:1 문의" />} />} />
           <Route path="/members" element={<Pick live={<LiveMembers />} demo={<DemoMembers />} />} />
           <Route path="/faqs" element={<Pick live={<LiveFaqs />} demo={<DemoFaqs />} />} />
         </Route>

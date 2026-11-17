@@ -1,6 +1,7 @@
+import { useModalFocus } from './useModalFocus'
 // 데모와 실서버 화면이 함께 쓰는 Figma 기반 UI 조각. 디자인 변경 없이 App.tsx에서 옮겼다.
 import { createPortal } from 'react-dom'
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 
 export function useTitle(name: string) {
@@ -49,6 +50,7 @@ const NAV = [
   { to: '/reviews', label: '공간 검수', icon: 'shield', count: 'queue' as const },
   { to: '/spaces', label: '공간 등록 현황', icon: 'store', count: 'none' as const },
   { to: '/reports', label: '신고 센터', icon: 'flag', count: 'reports' as const },
+  { to: '/inquiries', label: '1:1 문의', icon: 'message', count: 'none' as const },
   { to: '/members', label: '회원 관리', icon: 'users', count: 'none' as const },
   { to: '/faqs', label: '자주 묻는 질문', icon: 'search', count: 'none' as const },
 ]
@@ -108,28 +110,29 @@ export function Shell({ counts, banner, who, onLogout, children }: {
 }
 
 // 모달 동안 앱 루트를 inert로 막고, Tab을 대화상자 안에 가두며, 닫히면 연 버튼으로 포커스를 돌려준다.
-export function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm, busy }: {
-  title: string; body: ReactNode; confirmLabel: string; onCancel: () => void; onConfirm: () => void; busy: boolean
+export function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm, busy, confirmDisabled = false }: {
+  title: string; body: ReactNode; confirmLabel: string; onCancel: () => void; onConfirm: () => void; busy: boolean; confirmDisabled?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  useModalFocus()
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    const root = document.getElementById('root') ?? document.body.firstElementChild
-    root?.setAttribute('inert', '')
     ref.current?.querySelector<HTMLElement>('button')?.focus()
-    return () => {
-      root?.removeAttribute('inert')
-      if (opener?.isConnected) opener.focus()
-    }
   }, [])
+  // 비활성화된 버튼에서 BODY로 빠지는 포커스를 모달 안에 유지한다.
+  useLayoutEffect(() => {
+    if (!busy && !confirmDisabled) return
+    const active = document.activeElement
+    if (!ref.current?.contains(active) || active?.matches(':disabled')) ref.current?.focus()
+  }, [busy, confirmDisabled])
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && !busy) return onCancel()
     if (e.key !== 'Tab') return
     const btns = [...ref.current!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
     if (!btns.length) return e.preventDefault()
     const first = btns[0], last = btns[btns.length - 1]
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) { e.preventDefault(); last.focus() }
+    else if (!e.shiftKey && (document.activeElement === last || document.activeElement === ref.current)) { e.preventDefault(); first.focus() }
   }
   return createPortal(
     <div className="scrim" onClick={busy ? undefined : onCancel}>
@@ -139,7 +142,7 @@ export function ConfirmDialog({ title, body, confirmLabel, onCancel, onConfirm, 
         <div className="sub">{body}</div>
         <div className="dialog-actions">
           <button className="btn secondary" onClick={onCancel} disabled={busy}>취소</button>
-          <button className="btn primary" onClick={onConfirm} disabled={busy} aria-busy={busy}>{busy ? '처리 중…' : confirmLabel}</button>
+          <button className="btn primary" onClick={onConfirm} disabled={busy || confirmDisabled} aria-busy={busy}>{busy ? '처리 중…' : confirmLabel}</button>
         </div>
       </div>
     </div>,

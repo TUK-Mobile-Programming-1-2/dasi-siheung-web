@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useModalFocus } from './useModalFocus'
+import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
   adminEndpoints,
@@ -27,6 +28,7 @@ export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalP
   const [question, setQuestion] = useState(initial?.question ?? '')
   const [answer, setAnswer] = useState(initial?.answer ?? '')
   const [touched, setTouched] = useState({ question: false, answer: false })
+  const [unknownOutcome, setUnknownOutcome] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -41,16 +43,17 @@ export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalP
   const answerError = touched.answer && !answerTrimmed ? '답변을 입력해 주세요.' : null
 
   // 모달 포커스 트랩 및 inert 처리
+  useModalFocus()
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    const root = document.getElementById('root') ?? document.body.firstElementChild
-    root?.setAttribute('inert', '')
     ref.current?.querySelector<HTMLElement>('input, select, textarea')?.focus()
-    return () => {
-      root?.removeAttribute('inert')
-      if (opener?.isConnected) opener.focus()
-    }
   }, [])
+
+  // 비활성화된 버튼에서 BODY로 빠지는 포커스를 모달 안에 유지한다.
+  useLayoutEffect(() => {
+    if (!busy && !unknownOutcome) return
+    const active = document.activeElement
+    if (!ref.current?.contains(active) || active?.matches(':disabled')) ref.current?.focus()
+  }, [busy, unknownOutcome])
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && !busy) return onClose()
@@ -63,10 +66,10 @@ export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalP
     if (!focusable.length) return e.preventDefault()
     const first = focusable[0],
       last = focusable[focusable.length - 1]
-    if (e.shiftKey && document.activeElement === first) {
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
       e.preventDefault()
       last.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
+    } else if (!e.shiftKey && (document.activeElement === last || document.activeElement === ref.current)) {
       e.preventDefault()
       first.focus()
     }
@@ -74,6 +77,7 @@ export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalP
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy || unknownOutcome) return
     setTouched({ question: true, answer: true })
     if (!questionTrimmed || !answerTrimmed) return
     setFormError(null)
@@ -84,7 +88,10 @@ export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalP
         answer: answerTrimmed,
       })
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (err instanceof ApiError && err.outcomeUnknown) {
+        setUnknownOutcome(true)
+        setFormError('처리 결과를 확인할 수 없어요. 닫고 목록을 새로고침해 반영 여부를 확인해 주세요.')
+      } else if (err instanceof ApiError) {
         if (err.status === 400 && err.fieldErrors.length > 0) {
           setFormError(err.fieldErrors.map((f) => `${f.field}: ${f.reason}`).join(', '))
         } else {
@@ -187,7 +194,7 @@ export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalP
             <button type="button" className="btn secondary" onClick={onClose} disabled={busy}>
               취소
             </button>
-            <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
+            <button type="submit" className="btn primary" disabled={busy || unknownOutcome} aria-busy={busy}>
               {busy ? '저장 중…' : submitText}
             </button>
           </div>
@@ -226,8 +233,12 @@ export function FaqsView({
     open: false,
     item: null,
   })
+  const [mutationUnknown, setMutationUnknown] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deletingFaq, setDeletingFaq] = useState<FaqItem | null>(null)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => { setMutationUnknown(false); setDeleteError(null) }, [faqs])
 
   // 카테고리별 개수 카운트
   const categoryCounts = useMemo(() => {
@@ -272,6 +283,7 @@ export function FaqsView({
   }
 
   const handleModalSubmit = async (body: FaqCreateBody) => {
+    if (mutationUnknown) return
     setBusy(true)
     try {
       if (modalItem.item) {
@@ -280,17 +292,25 @@ export function FaqsView({
         await onCreate(body)
       }
       setModalItem({ open: false, item: null })
+    } catch (err) {
+      if (err instanceof ApiError && err.outcomeUnknown) setMutationUnknown(true)
+      throw err
     } finally {
       setBusy(false)
     }
   }
 
   const handleDeleteConfirm = async () => {
-    if (!deletingFaq || busy) return
+    if (!deletingFaq || busy || mutationUnknown) return
+    setDeleteError(null)
     setBusy(true)
     try {
       await onDelete(deletingFaq.id)
       setDeletingFaq(null)
+    } catch (err) {
+      const unknown = err instanceof ApiError && err.outcomeUnknown
+      if (unknown) setMutationUnknown(true)
+      setDeleteError(unknown ? '처리 결과를 확인할 수 없어요. 닫고 목록을 새로고침해 주세요.' : '삭제하지 못했어요. 다시 시도해 주세요.')
     } finally {
       setBusy(false)
     }
@@ -298,6 +318,7 @@ export function FaqsView({
 
   return (
     <>
+      {mutationUnknown && <div role="alert" className="card error-panel"><p>처리 결과를 확인할 수 없어요. 목록을 새로고침해 반영 여부를 확인해 주세요.</p><button className="btn secondary" onClick={() => { setModalItem({open:false,item:null}); setDeletingFaq(null); onRetry() }}>목록 새로고침</button></div>}
       <header className="page-head row">
         <div>
           <h1 className="display">자주 묻는 질문 관리</h1>
@@ -309,7 +330,7 @@ export function FaqsView({
           type="button"
           className="btn primary"
           onClick={() => setModalItem({ open: true, item: null })}
-          disabled={loading || !!error}
+          disabled={loading || !!error || mutationUnknown}
         >
           새 질문 추가
         </button>
@@ -443,7 +464,7 @@ export function FaqsView({
                       type="button"
                       className="btn sm"
                       onClick={() => handleMove(index, -1)}
-                      disabled={!canReorder || isFirst || busy}
+                      disabled={!canReorder || isFirst || busy || mutationUnknown}
                       aria-label={`${faq.question} 위로 이동`}
                       title="위로 이동"
                     >
@@ -453,7 +474,7 @@ export function FaqsView({
                       type="button"
                       className="btn sm"
                       onClick={() => handleMove(index, 1)}
-                      disabled={!canReorder || isLast || busy}
+                      disabled={!canReorder || isLast || busy || mutationUnknown}
                       aria-label={`${faq.question} 아래로 이동`}
                       title="아래로 이동"
                     >
@@ -464,7 +485,7 @@ export function FaqsView({
                       className="btn secondary sm"
                       onClick={() => setModalItem({ open: true, item: faq })}
                       aria-label={`${faq.question} 수정`}
-                      disabled={busy}
+                      disabled={busy || mutationUnknown}
                     >
                       수정
                     </button>
@@ -473,7 +494,7 @@ export function FaqsView({
                       className="btn secondary sm danger"
                       onClick={() => setDeletingFaq(faq)}
                       aria-label={`${faq.question} 삭제`}
-                      disabled={busy}
+                      disabled={busy || mutationUnknown}
                     >
                       삭제
                     </button>
@@ -500,15 +521,17 @@ export function FaqsView({
         <ConfirmDialog
           title="자주 묻는 질문을 삭제할까요?"
           body={
-            <p>
-              <strong>{deletingFaq.question}</strong>
+            <div>
+              {deleteError && <p role="alert" className="error">{deleteError}</p>}
+              <p><strong>{deletingFaq.question}</strong>
               <br />
               질문이 삭제되며 복구할 수 없어요. 사용자 앱에서도 즉시 보이지 않게 돼요.
-            </p>
+            </p></div>
           }
           confirmLabel="삭제"
           busy={busy}
-          onCancel={() => setDeletingFaq(null)}
+          confirmDisabled={mutationUnknown}
+          onCancel={() => { setDeletingFaq(null); setDeleteError(null) }}
           onConfirm={handleDeleteConfirm}
         />
       )}

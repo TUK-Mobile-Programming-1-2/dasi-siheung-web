@@ -1,3 +1,4 @@
+import { useModalFocus } from './useModalFocus'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -48,15 +49,9 @@ export function ReportDetailModal({ report, busy, onClose, onResolve }: ReportDe
   const requiresSuspendDays = action === 'SUSPEND' || action === 'HIDE_AND_SUSPEND'
 
   // 포커스 트랩 & inert
+  useModalFocus()
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
-    const root = document.getElementById('root') ?? document.body.firstElementChild
-    root?.setAttribute('inert', '')
     ref.current?.querySelector<HTMLElement>('button, input, select, textarea')?.focus()
-    return () => {
-      root?.removeAttribute('inert')
-      if (opener?.isConnected) opener.focus()
-    }
   }, [])
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -390,6 +385,7 @@ interface ReportsViewProps {
   onReload: () => void
   onResolveReport: (id: number, body: ReportResolveBody) => Promise<void>
   busyId: number | null
+  onFilterChange?: (status: 'ALL' | ReportStatus, target: 'ALL' | ReportTargetType) => void
   onOpenReportDetail?: (id: number) => Promise<ReportItem | null>
 }
 
@@ -401,12 +397,14 @@ export function ReportsView({
   onResolveReport,
   busyId,
   onOpenReportDetail,
+  onFilterChange,
 }: ReportsViewProps) {
   useTitle('신고 센터')
   const [statusTab, setStatusTab] = useState<'ALL' | ReportStatus>('PENDING')
   const [targetTypeFilter, setTargetTypeFilter] = useState<'ALL' | ReportTargetType>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [activeModalReport, setActiveModalReport] = useState<ReportItem | null>(null)
+  const [detailError, setDetailError] = useState<string | null>(null)
   const [fetchingDetail, setFetchingDetail] = useState(false)
 
   // 상단 통계
@@ -445,9 +443,11 @@ export function ReportsView({
       setFetchingDetail(true)
       try {
         const full = await onOpenReportDetail(report.id)
-        setActiveModalReport(full ?? report)
+        if (!full) throw new Error('Missing detail')
+        setActiveModalReport(full)
+        setDetailError(null)
       } catch {
-        setActiveModalReport(report)
+        setDetailError('신고 상세를 불러오지 못했어요. 다시 조회한 뒤 조치해 주세요.')
       } finally {
         setFetchingDetail(false)
       }
@@ -477,6 +477,7 @@ export function ReportsView({
         </div>
       </header>
 
+      {detailError && <p role="alert" className="error">{detailError}</p>}
       {/* KPI 지표 카드 */}
       <section className="kpis" aria-label="신고 처리 현황">
         <div className="card kpi">
@@ -497,7 +498,7 @@ export function ReportsView({
         <div className="card kpi">
           <span className="sub">전체 접수</span>
           <b>{stats.total}</b>
-          <small className="sub">누적 신고 건수</small>
+          <small className="sub">표시된 신고 건수</small>
         </div>
       </section>
 
@@ -509,7 +510,7 @@ export function ReportsView({
             role="tab"
             aria-selected={statusTab === 'ALL'}
             className={statusTab === 'ALL' ? 'tab active' : 'tab'}
-            onClick={() => setStatusTab('ALL')}
+            onClick={() => { setStatusTab('ALL'); onFilterChange?.('ALL', targetTypeFilter) }}
           >
             전체 ({stats.total})
           </button>
@@ -517,7 +518,7 @@ export function ReportsView({
             role="tab"
             aria-selected={statusTab === 'PENDING'}
             className={statusTab === 'PENDING' ? 'tab active' : 'tab'}
-            onClick={() => setStatusTab('PENDING')}
+            onClick={() => { setStatusTab('PENDING'); onFilterChange?.('PENDING', targetTypeFilter) }}
           >
             처리 대기 {stats.pending > 0 && <span className="count-badge warn">{stats.pending}</span>}
           </button>
@@ -525,7 +526,7 @@ export function ReportsView({
             role="tab"
             aria-selected={statusTab === 'RESOLVED'}
             className={statusTab === 'RESOLVED' ? 'tab active' : 'tab'}
-            onClick={() => setStatusTab('RESOLVED')}
+            onClick={() => { setStatusTab('RESOLVED'); onFilterChange?.('RESOLVED', targetTypeFilter) }}
           >
             조치 완료 ({stats.resolved})
           </button>
@@ -533,7 +534,7 @@ export function ReportsView({
             role="tab"
             aria-selected={statusTab === 'DISMISSED'}
             className={statusTab === 'DISMISSED' ? 'tab active' : 'tab'}
-            onClick={() => setStatusTab('DISMISSED')}
+            onClick={() => { setStatusTab('DISMISSED'); onFilterChange?.('DISMISSED', targetTypeFilter) }}
           >
             기각 ({stats.dismissed})
           </button>
@@ -544,7 +545,7 @@ export function ReportsView({
           <select
             className="select-filter"
             value={targetTypeFilter}
-            onChange={(e) => setTargetTypeFilter(e.target.value as 'ALL' | ReportTargetType)}
+            onChange={(e) => { const target = e.target.value as 'ALL' | ReportTargetType; setTargetTypeFilter(target); onFilterChange?.(statusTab, target) }}
             aria-label="신고 대상 종류 필터"
           >
             <option value="ALL">전체 대상</option>
@@ -700,6 +701,8 @@ export function LiveReports({ onInvalidate }: { onInvalidate?: () => void } = {}
   const session = useSession()
   const live = useLive()
   const { toast, region } = useToast()
+  const [query, setQuery] = useState<{page: number; status: 'ALL' | ReportStatus; target: 'ALL' | ReportTargetType}>({page:0,status:'PENDING',target:'ALL'})
+  const [paging, setPaging] = useState({hasNext:false,total:0})
   const [reports, setReports] = useState<ReportItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -711,8 +714,10 @@ export function LiveReports({ onInvalidate }: { onInvalidate?: () => void } = {}
       setError(null)
       const api = adminEndpoints(session.request)
       api
-        .reports({ page: 0, size: 50 }, signal)
+        .reports({ page: query.page, size: 50, status: query.status === 'ALL' ? undefined : query.status, targetType: query.target === 'ALL' ? undefined : query.target }, signal)
         .then((page) => {
+          if (signal?.aborted) return
+          setPaging({hasNext:page.hasNext,total:page.totalElements})
           setReports(page.content)
           setLoading(false)
         })
@@ -728,7 +733,7 @@ export function LiveReports({ onInvalidate }: { onInvalidate?: () => void } = {}
           setLoading(false)
         })
     },
-    [session],
+    [session, query],
   )
 
   useEffect(() => {
@@ -743,6 +748,8 @@ export function LiveReports({ onInvalidate }: { onInvalidate?: () => void } = {}
       const api = adminEndpoints(session.request)
       const updated = await api.resolveReport(id, body)
       setReports((prev) => prev.map((r) => (r.id === id ? updated : r)))
+      // 상태 필터에서 빠진 신고가 서버 offset을 이동시키므로 첫 페이지부터 다시 읽는다.
+      setQuery(q => ({ ...q, page: 0 }))
       toast(body.action === 'DISMISS' ? '신고를 기각 처리했어요.' : '신고 조치를 완료했어요.')
       live?.invalidate()
       onInvalidate?.()
@@ -758,7 +765,10 @@ export function LiveReports({ onInvalidate }: { onInvalidate?: () => void } = {}
 
   return (
     <>
+      <p className="sub">서버 필터 결과 총 {paging.total}건 · {query.page + 1}페이지. 아래 상태별 건수와 검색은 현재 페이지 기준이에요.</p>
+      <div className="toolbar"><button className="btn secondary" disabled={loading || query.page === 0} onClick={() => setQuery(q => ({...q,page:q.page-1}))}>이전 페이지</button><button className="btn secondary" disabled={loading || !paging.hasNext} onClick={() => setQuery(q => ({...q,page:q.page+1}))}>다음 페이지</button></div>
       <ReportsView
+        onFilterChange={(status, target) => setQuery({page:0,status,target})}
         reports={reports}
         loading={loading}
         error={error}

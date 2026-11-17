@@ -84,6 +84,15 @@ describe('login', () => {
     expect(await screen.findByRole('heading', { name: '정왕역 인근 1층 코너 상가' })).toBeInTheDocument()
   })
 
+  test('direct inquiries URL survives login', async () => {
+    const user = setup()
+    const { server } = backend()
+    server.on('GET /api/v1/admin/inquiries', json({success:true,data:{content:[],page:0,size:20,totalElements:0,totalPages:0,hasNext:false}}))
+    renderApp(server, '/inquiries')
+    await signIn(user)
+    expect(await screen.findByRole('heading', {name:'1:1 문의'})).toBeInTheDocument()
+  })
+
   test('rejected credentials show the server cause, clear the password, and stay on the login form', async () => {
     const user = setup()
     const { server } = backend()
@@ -448,6 +457,17 @@ describe('review detail and decision', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('검수 대기 중인 공간만 검수할 수 있습니다.')
     expect(server.to(THEME)[1].body).toEqual({ commercialTheme: null })
     expect(screen.getByRole('button', { name: '테마 저장' })).toBeEnabled() // editable again after an error
+  })
+
+  test('theme save unlocks when reload returns unchanged detail', async () => {
+    const user = setup()
+    const { server } = backend()
+    server.on('PUT /api/v1/admin/spaces/101/theme', json(fx.detailPending))
+    await openDetail(user, server)
+    await user.selectOptions(screen.getByLabelText('상권 테마'), 'CAFE_STREET')
+    await user.click(screen.getByRole('button', { name: '테마 저장' }))
+    await waitFor(() => expect(server.to(DETAIL)).toHaveLength(2))
+    expect(screen.getByRole('button', { name: '테마 저장' })).toBeEnabled()
   })
 
   test('409 state change: explains, reloads the current detail and replaces the form', async () => {

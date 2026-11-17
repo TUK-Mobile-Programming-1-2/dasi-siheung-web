@@ -376,9 +376,10 @@ function ThemePanel({ id, current, disabled, onSaved }: { id: number; current: s
     try {
       await api.theme(id, value || null)
       toast(value ? `상권 테마를 '${label(COMMERCIAL_THEME_LABEL, value)}'(으)로 바꿨어요` : '상권 테마를 비웠어요')
-      onSaved() // 다시 불러온 서버 값으로 key가 바뀌어 새로 그려지므로 잠금은 풀지 않는다
+      onSaved()
     } catch (e) {
       setError(isForbidden(e) ? '관리자 권한이 없어 저장하지 못했어요.' : e instanceof ApiError ? e.message : '저장하지 못했어요. 다시 시도해 주세요.')
+    } finally {
       setBusy(false)
     }
   }

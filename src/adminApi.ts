@@ -178,6 +178,38 @@ export interface ReportResolveBody {
   note?: string
 }
 
+export const INQUIRY_STATUSES = ['WAITING', 'ANSWERED'] as const
+export type InquiryStatus = (typeof INQUIRY_STATUSES)[number]
+export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = { WAITING: '답변 대기', ANSWERED: '답변 완료' }
+
+export const INQUIRY_CATEGORIES = ['APPLICATION', 'PAYMENT', 'ACCOUNT', 'SPACE', 'ETC'] as const
+export type InquiryCategory = (typeof INQUIRY_CATEGORIES)[number]
+export const INQUIRY_CATEGORY_LABELS: Record<InquiryCategory, string> = {
+  APPLICATION: '신청 · 예약',
+  PAYMENT: '결제 · 환불',
+  ACCOUNT: '계정',
+  SPACE: '공간 정보',
+  ETC: '기타',
+}
+export const INQUIRY_ANSWER_MAX = 2000
+
+export interface InquiryItem {
+  id: number
+  memberId: number
+  memberName: string
+  memberRole: 'USER' | 'PROVIDER'
+  memberStatus: 'ACTIVE' | 'SUSPENDED' | 'WITHDRAWN'
+  category: InquiryCategory
+  content: string
+  status: InquiryStatus
+  answer: string | null
+  answeredAt: string | null
+  photoCount: number
+  /** 목록 응답은 null, 상세·답변 응답만 채워진다(임시 주소 10분 뒤 만료). */
+  photos: ReportPhoto[] | null
+  createdAt: string
+}
+
 export interface MemberStatusResponse {
   memberId: number
   name: string
@@ -366,6 +398,25 @@ export function parseReportItem(v: unknown, where = 'report'): ReportItem {
   }
 }
 
+export function parseInquiryItem(v: unknown, where = 'inquiry'): InquiryItem {
+  const r = rec(v, where)
+  return {
+    id: count(r, 'id', where),
+    memberId: count(r, 'memberId', where),
+    memberName: str(r, 'memberName', where),
+    memberRole: oneOf(r, 'memberRole', ['USER', 'PROVIDER'] as const, where),
+    memberStatus: oneOf(r, 'memberStatus', ['ACTIVE', 'SUSPENDED', 'WITHDRAWN'] as const, where),
+    category: oneOf(r, 'category', INQUIRY_CATEGORIES, where),
+    content: str(r, 'content', where),
+    status: oneOf(r, 'status', INQUIRY_STATUSES, where),
+    answer: nstr(r, 'answer', where),
+    answeredAt: ndt(r, 'answeredAt', where),
+    photoCount: count(r, 'photoCount', where),
+    photos: r.photos == null ? null : list(r, 'photos', where).map((x, i) => parseReportPhoto(x, `${where}.photos[${i}]`)),
+    createdAt: dt(r, 'createdAt', where),
+  }
+}
+
 export function parseMemberStatus(v: unknown, where = 'memberStatus'): MemberStatusResponse {
   const r = rec(v, where)
   return {
@@ -534,6 +585,18 @@ export function adminEndpoints(request: Requester) {
         signal,
         parse: parseReportItem,
       }),
+    // WAITING이면 서버가 오래된 순, 그 밖은 최근 순으로 준다.
+    inquiries: (q: { status?: InquiryStatus; page: number; size?: number }, signal?: AbortSignal) =>
+      request({
+        method: 'GET', path: '/api/v1/admin/inquiries', signal,
+        query: { ...(q.status ? { status: q.status } : {}), page: q.page, size: q.size ?? QUEUE_PAGE_SIZE },
+        parse: (v) => parsePage(v, parseInquiryItem),
+      }),
+    inquiry: (id: number, signal?: AbortSignal) =>
+      request({ method: 'GET', path: `/api/v1/admin/inquiries/${encodeURIComponent(String(id))}`, signal, parse: parseInquiryItem }),
+    // 답변은 한 번뿐이다(409 INQUIRY_ALREADY_ANSWERED). 등록하면 문의한 회원에게 푸시가 간다.
+    answerInquiry: (id: number, answer: string, signal?: AbortSignal) =>
+      request({ method: 'POST', path: `/api/v1/admin/inquiries/${encodeURIComponent(String(id))}/answer`, body: { answer }, signal, parse: parseInquiryItem }),
     suspendMember: (memberId: number, days: number, signal?: AbortSignal) =>
       request({
         method: 'POST',

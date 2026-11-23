@@ -1,0 +1,11 @@
+{
+  "id": "ffe0c937-5465-4ba7-9c43-f7802d5210d8",
+  "ok": true,
+  "result": {
+    "result": "{\"active\":\"BUTTON\",\"dialog\":false,\"inert\":false}",
+    "origin": "http://localhost:4317/reviews/sp-101"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

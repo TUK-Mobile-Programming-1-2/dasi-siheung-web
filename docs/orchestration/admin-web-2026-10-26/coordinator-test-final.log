@@ -1,0 +1,13 @@
+
+> test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  11:54:13
+   Duration  1.39s (tests 72%, environment 22%, setup 3%, import 3%, transform 1%)
+

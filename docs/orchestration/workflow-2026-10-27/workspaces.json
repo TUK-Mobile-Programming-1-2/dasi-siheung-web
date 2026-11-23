@@ -1,0 +1,59 @@
+{
+  "state": "created-and-verified",
+  "agentLaunches": 0,
+  "nextOwner": "coordinator: existing feature workspace; integrations require separately authorized commit/merge",
+  "workspaces": [
+    {
+      "id": "ca7850dc-7900-46c7-8f1a-564082c08f2e::/Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web",
+      "path": "/Users/woojin/orca/projects/Dasi Siheung Org/dasi-siheung-web",
+      "displayName": "개발 · feature/admin-web-initial",
+      "branch": "feature/admin-web-initial",
+      "head": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+      "clean": false,
+      "containsUncommittedImplementation": true
+    },
+    {
+      "id": "ca7850dc-7900-46c7-8f1a-564082c08f2e::/Users/woojin/orca/workspaces/dasi-siheung-web/develop",
+      "path": "/Users/woojin/orca/workspaces/dasi-siheung-web/develop",
+      "displayName": "통합 · develop",
+      "branch": "develop",
+      "head": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+      "clean": true,
+      "containsUncommittedImplementation": false
+    },
+    {
+      "id": "ca7850dc-7900-46c7-8f1a-564082c08f2e::/Users/woojin/orca/workspaces/dasi-siheung-web/fix",
+      "path": "/Users/woojin/orca/workspaces/dasi-siheung-web/fix",
+      "displayName": "수정 · fix/admin-web-followup",
+      "branch": "fix/admin-web-followup",
+      "head": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+      "clean": true,
+      "containsUncommittedImplementation": false
+    },
+    {
+      "id": "ca7850dc-7900-46c7-8f1a-564082c08f2e::/Users/woojin/orca/workspaces/dasi-siheung-web/main",
+      "path": "/Users/woojin/orca/workspaces/dasi-siheung-web/main",
+      "displayName": "메인 · main",
+      "branch": "main",
+      "head": "aa5341c18a2845daf246774e4dbf1edec20e4ae1",
+      "clean": true,
+      "containsUncommittedImplementation": false
+    },
+    {
+      "id": "ca7850dc-7900-46c7-8f1a-564082c08f2e::/Users/woojin/orca/workspaces/dasi-siheung-web/test",
+      "path": "/Users/woojin/orca/workspaces/dasi-siheung-web/test",
+      "displayName": "테스트 · test",
+      "branch": "test",
+      "head": "d02f543f07f89195a2d1963d184e1f6f737fb9b9",
+      "clean": true,
+      "containsUncommittedImplementation": false
+    }
+  ],
+  "automaticCreateRefs": [
+    "dldnwls07/develop",
+    "dldnwls07/test",
+    "dldnwls07/fix",
+    "dldnwls07/main"
+  ],
+  "automaticCreateRefsNote": "Orca-generated initial refs retained without deletion; cards now check out intended existing role branches."
+}

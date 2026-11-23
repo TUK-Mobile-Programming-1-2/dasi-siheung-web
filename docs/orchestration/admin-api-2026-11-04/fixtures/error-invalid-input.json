@@ -1,0 +1,13 @@
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "요청 값이 올바르지 않습니다.",
+    "fieldErrors": [
+      {
+        "field": "reason",
+        "reason": "크기가 0에서 1000 사이여야 합니다"
+      }
+    ]
+  }
+}

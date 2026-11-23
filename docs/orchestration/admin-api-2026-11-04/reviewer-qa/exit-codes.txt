@@ -1,0 +1,1 @@
+vitest targeted independent regressions exit=1

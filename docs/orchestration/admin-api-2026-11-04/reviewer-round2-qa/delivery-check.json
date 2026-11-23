@@ -1,0 +1,8 @@
+{
+  "report_sha256": "59ed5e1f2aaf8b0fca40ac0df8868d4ffa3b6e4bf774a9e2141ccc1adf21f762",
+  "manifest_sha256": "0674d38aca9f4f4f971c4ade629eceda4844691054287bf16d06a22059517b9c",
+  "source_config_fixtures_prior_reviewer_preserved": true,
+  "report_links_valid": true,
+  "final_unmutated_checks_green": true,
+  "status": " M .env.example\n M README.md\n M src/App.test.tsx\n M src/App.tsx\n M src/ServerConnection.test.tsx\n M src/ServerConnection.tsx\n M src/data.test.ts\n M src/data.ts\n M src/styles.css\n M src/systemApi.ts\n?? .vitest/\n?? docs/orchestration/admin-api-2026-11-04/\n?? src/Live.test.tsx\n?? src/Live.tsx\n?? src/adminApi.test.ts\n?? src/adminApi.ts\n?? src/liveFormat.ts\n?? src/session.test.ts\n?? src/session.ts\n?? src/sessionContext.tsx\n?? src/testSupport.ts\n?? src/ui.tsx\n"
+}

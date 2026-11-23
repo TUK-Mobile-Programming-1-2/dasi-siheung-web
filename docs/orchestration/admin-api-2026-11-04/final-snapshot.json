@@ -1,0 +1,138 @@
+{
+  "timestamp": "2026-11-04T02:44:37.243838+00:00",
+  "role": "coordinator evidence only; not reviewer completion",
+  "baseline": "e9c1b95faae87009623324982bbcdf3075faa9e5",
+  "verification": {
+    "sha256": {
+      "checked": 28,
+      "changed": []
+    },
+    "fixtures": {
+      "checked": 21,
+      "changed": []
+    },
+    "prior_reviewer": {
+      "checked": 5,
+      "changed": []
+    },
+    "vitest_artifacts": {
+      "checked": 1,
+      "changed": []
+    }
+  },
+  "sha256": {
+    ".env.example": "eff553d6dd090cc4ad97f01dc8524ef13d230d532eb6a36f9072e905f798d4fb",
+    "README.md": "865db664fa08ae4d5c728148fe58adce48dad7fc612a2dfc66ca03684bb16704",
+    "package-lock.json": "feaea7c1b33ad888f4c11f5df583184adeba439bf4210fb093708224b7f52f7a",
+    "package.json": "9294f0feadd7bfbcbdddd7a318c6a13040b9a973517df5dc3e7467f3e3a15830",
+    "src/App.test.tsx": "31a59e7272c72f5744ff39b07ef8ddc05ab7e6993319706f8d14aaa13d0e5bf6",
+    "src/App.tsx": "f5c9f605e79038df7fdca80dea50e03d238e0c6530a94710a06bf96cec53a373",
+    "src/Live.test.tsx": "8e1323bcd82add09050915c2a34869ffa5e681696beaf1a8341ef74e2afd0a0f",
+    "src/Live.tsx": "2ac9bcbe6a41e325867f65833204a75b6dcf92f8b48a0cf8ace14db55a3805c9",
+    "src/ServerConnection.test.tsx": "0007f2bd9e7c2168dbeb4e2eefa51113f747d3c901f13faccc17f225bc34713b",
+    "src/ServerConnection.tsx": "189a653db1b66cebdbe65cb21b2b3b662c9fc342b953c26138ded1d56e687268",
+    "src/adminApi.test.ts": "c33c6b5b797d9fa5ebf043476a50098e8231ef190e77bd7e21d8538c70aab727",
+    "src/adminApi.ts": "38cd9c409f5d6316f3ed09cc4aae6a780fbf681ab452bc0c63d7ab98f473e3de",
+    "src/data.test.ts": "ca0db282b4beac3e4b5627a7b30089a0864a89886ae0a6c3eb5221af344d03e6",
+    "src/data.ts": "139b518cca9a23dba51f99968811e9d8add467d976c4a43c90360bcf60610686",
+    "src/liveFormat.ts": "90518c5e98364235bb0191f33fb433b3a1da0e0d89db3f35618ff5dafea0c565",
+    "src/main.tsx": "c241336f7959d4357bb3494d009984b0f7e5957148d91f9623ee22286e5cedb9",
+    "src/session.test.ts": "e5a8d22d959532014410b1407d7b6dc77ee9418ea64302d97b63fd65d6531290",
+    "src/session.ts": "46f5758759578a5405703794fce39efcd1690947d09ff2ac2bd229407bce3143",
+    "src/sessionContext.tsx": "8a7a94476f9a2a215469d16266a9df6cd6ca2de89f29dbc97e0b79710bb272b8",
+    "src/setupTests.ts": "977afde26bba6a51325908cd7713cbfdc87d18f06b78b237c8f364c44864b7de",
+    "src/styles.css": "9d02b1485952fb23319bd689be4c1f5d5d8848b1746a4118cc51c669ac4f789b",
+    "src/systemApi.test.ts": "5ffc0b842419bb2b8d3c9a6f204bae1788f9752e39e1820f10fbbb693affafbe",
+    "src/systemApi.ts": "f38b9b0e6f11ddd8e53c0e6df8cae39543b0626843ff0769d5d83681db63fda4",
+    "src/testSupport.ts": "1a8391eb83fa019d166fea4075ff95cff82c5760cd2b2cf4e7cdc61c860de801",
+    "src/ui.tsx": "a1f74d5c0b853d31c04eaed7c0f0960caa9de780cea989affd3644903f4ac1c6",
+    "src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "tsconfig.json": "13eac7eb1a89e999f28098b8157323001f818c40591e3653c751b4bfee4ea539",
+    "vite.config.ts": "4f6ba3e11fecae47939dbaf7452bb865b566acd915958177b67e7e3550077306"
+  },
+  "commands": [
+    {
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.original.config.ts",
+        "--configLoader",
+        "runner",
+        "--reporter",
+        "verbose"
+      ],
+      "exit": 0,
+      "log": "original-repro.log",
+      "note": "Final unmodified product source; fsModuleCache disabled."
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.targeted.config.ts",
+        "--configLoader",
+        "runner",
+        "--reporter",
+        "verbose",
+        "-t",
+        "R1|R2|R3|R4|hold: the submitted|is server-paged|paging helper|size-20 fixtures"
+      ],
+      "exit": 0,
+      "log": "targeted.log",
+      "note": "Final unmodified product source; fsModuleCache disabled."
+    },
+    {
+      "command": [
+        "node",
+        "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/check-fixture-harness.mjs"
+      ],
+      "exit": 0,
+      "log": "fixture-harness.log"
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "docs/orchestration/admin-api-2026-11-04/reviewer-round2-qa/vitest.full.config.ts",
+        "--configLoader",
+        "runner",
+        "--reporter",
+        "verbose"
+      ],
+      "exit": 0,
+      "log": "full-suite.log",
+      "note": "Coordinator-requested full ordinary test selection; product config inherited, filesystem module cache disabled."
+    }
+  ],
+  "lateReview": {
+    "report": "review-round2.md",
+    "verdict": "PASS",
+    "reviewerManifestSha256": "0674d38aca9f4f4f971c4ade629eceda4844691054287bf16d06a22059517b9c",
+    "currentHashComparison": {
+      "sha256": {
+        "checked": 28,
+        "changed": []
+      },
+      "fixtures": {
+        "checked": 21,
+        "changed": []
+      },
+      "prior_reviewer": {
+        "checked": 5,
+        "changed": []
+      },
+      "vitest_artifacts": {
+        "checked": 1,
+        "changed": []
+      }
+    },
+    "checkedAt": "2026-11-04T02:49:47.511313+00:00",
+    "lifecycle": "late worker_done rejected as already settled; not reopened"
+  }
+}

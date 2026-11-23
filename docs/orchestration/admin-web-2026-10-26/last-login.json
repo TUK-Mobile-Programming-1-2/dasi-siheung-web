@@ -1,0 +1,38 @@
+{
+  "id": "108ac454-42ed-4bd5-9308-e0619dfcbc3f",
+  "ok": true,
+  "result": {
+    "origin": "http://127.0.0.1:4347/login",
+    "refs": {
+      "e1": {
+        "name": "",
+        "role": "generic"
+      },
+      "e2": {
+        "name": "다시, 시흥 관리자",
+        "role": "heading"
+      },
+      "e3": {
+        "name": "아이디",
+        "role": "textbox"
+      },
+      "e4": {
+        "name": "비밀번호",
+        "role": "textbox"
+      },
+      "e5": {
+        "name": "로그인",
+        "role": "button"
+      },
+      "e6": {
+        "name": "데모로 둘러보기",
+        "role": "button"
+      }
+    },
+    "snapshot": "- generic [ref=e1] clickable [onclick]\n  - form \"다시, 시흥 관리자\"\n    - heading \"다시, 시흥 관리자\" [level=1, ref=e2]\n    - paragraph\n      - StaticText \"운영 관리자 계정으로 로그인해 주세요.\"\n    - LabelText\n      - StaticText \"아이디\"\n    - textbox \"아이디\" [ref=e3]\n    - LabelText\n      - StaticText \"비밀번호\"\n    - textbox \"비밀번호\" [ref=e4]\n    - button \"로그인\" [ref=e5]\n    - button \"데모로 둘러보기\" [ref=e6]\n    - paragraph\n      - StaticText \"관리자 인증 서버가 아직 없어 실제 로그인은 할 수 없어요. 로그인 시도 제한(5회 오류 시 10분 잠금)은 서버 연동 후 적용될 예정이며 이 데모에는 없어요.\"\n    - paragraph\n      - StaticText \"데모로 둘러보기는 인증 없이 예시 데이터만 보여 주며, 입력한 아이디·비밀번호는 저장하거나 전송하지 않아요.\"",
+    "browserPageId": "97630a16-f2f8-47ef-8387-cfa8183aa7dd"
+  },
+  "_meta": {
+    "runtimeId": "72a5c140-af87-4438-90ca-e794ebde5d99"
+  }
+}

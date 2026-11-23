@@ -1,0 +1,4 @@
+reviewer repro (unchanged command) exit=0
+npm test exit=0
+npm run build exit=0
+npm ls --depth=0 exit=0

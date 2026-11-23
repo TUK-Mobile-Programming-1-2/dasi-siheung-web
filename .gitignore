@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.cache/
+.npm-cache/
+.claude-flow/
+.env
+.env.*
+!.env.example
+*.local
+.playwright-mcp/
+.mcp.json
+.vitest/

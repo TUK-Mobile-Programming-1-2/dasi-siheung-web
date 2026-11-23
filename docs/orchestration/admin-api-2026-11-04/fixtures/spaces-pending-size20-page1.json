@@ -1,0 +1,72 @@
+{
+  "success": true,
+  "data": {
+    "content": [
+      {
+        "id": 118,
+        "title": "검수 대기 공간 118",
+        "region": "BAEGOT",
+        "address": "경기도 시흥시 배곧동 118",
+        "status": "PENDING_REVIEW",
+        "providerName": "제공자118",
+        "proofCount": 1,
+        "photoCount": 2,
+        "createdAt": "2026-11-03T21:58:00.5",
+        "updatedAt": "2026-11-03T21:58:00.5"
+      },
+      {
+        "id": 125,
+        "title": "검수 대기 공간 125",
+        "region": "GEOBUKSEOM",
+        "address": "경기도 시흥시 오이도로 125",
+        "status": "PENDING_REVIEW",
+        "providerName": "제공자125",
+        "proofCount": 2,
+        "photoCount": 1,
+        "createdAt": "2026-11-03T22:05:00.5",
+        "updatedAt": "2026-11-03T22:05:00.5"
+      },
+      {
+        "id": 107,
+        "title": "검수 대기 공간 107",
+        "region": "GEOBUKSEOM",
+        "address": "경기도 시흥시 오이도로 107",
+        "status": "PENDING_REVIEW",
+        "providerName": "제공자107",
+        "proofCount": 2,
+        "photoCount": 3,
+        "createdAt": "2026-11-03T22:47:00.5",
+        "updatedAt": "2026-11-03T22:47:00.5"
+      },
+      {
+        "id": 113,
+        "title": "검수 대기 공간 113",
+        "region": "GEOBUKSEOM",
+        "address": "경기도 시흥시 오이도로 113",
+        "status": "PENDING_REVIEW",
+        "providerName": "제공자113",
+        "proofCount": 2,
+        "photoCount": 1,
+        "createdAt": "2026-11-03T22:53:00.5",
+        "updatedAt": "2026-11-03T22:53:00.5"
+      },
+      {
+        "id": 119,
+        "title": "검수 대기 공간 119",
+        "region": "GEOBUKSEOM",
+        "address": "경기도 시흥시 오이도로 119",
+        "status": "PENDING_REVIEW",
+        "providerName": "제공자119",
+        "proofCount": 2,
+        "photoCount": 3,
+        "createdAt": "2026-11-03T22:59:00.5",
+        "updatedAt": "2026-11-03T22:59:00.5"
+      }
+    ],
+    "page": 1,
+    "size": 20,
+    "totalElements": 25,
+    "totalPages": 2,
+    "hasNext": false
+  }
+}

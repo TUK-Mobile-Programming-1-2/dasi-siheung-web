@@ -1,0 +1,123 @@
+{
+  "success": true,
+  "data": {
+    "space": {
+      "id": 101,
+      "status": "PUBLISHED",
+      "reviewComment": null,
+      "reviewedAt": "2026-11-04T10:20:00.5",
+      "region": "JEONGWANG",
+      "title": "정왕역 인근 1층 코너 상가",
+      "description": "역에서 도보 3분",
+      "rules": "22시 이후 정숙",
+      "address": "경기도 시흥시 정왕동 1234",
+      "buildingName": "○○빌딩",
+      "unitNumber": "1층 101호",
+      "latitude": 37.3517,
+      "longitude": 126.7428,
+      "areaSqm": 66.0,
+      "buildingUse": "NEIGHBORHOOD_2",
+      "commercialTheme": "FOOD_ALLEY",
+      "dailyPrice": 35000,
+      "facilities": [
+        "WIFI",
+        "TABLE_CHAIR"
+      ],
+      "activityTypes": [
+        "POPUP_STORE"
+      ],
+      "availableDates": [
+        "2026-11-10",
+        "2026-11-11"
+      ],
+      "photos": [
+        {
+          "id": 11,
+          "url": "https://fixture.invalid/photos/11.jpg",
+          "sortOrder": 0
+        },
+        {
+          "id": 12,
+          "url": "https://fixture.invalid/photos/12.jpg",
+          "sortOrder": 1
+        }
+      ],
+      "proofs": [
+        {
+          "id": 21,
+          "proofType": "REGISTRY_CERTIFICATE",
+          "originalName": "등기사항증명서.pdf",
+          "contentType": "application/pdf",
+          "fileSize": 204800,
+          "url": "https://fixture.invalid/proofs/21.pdf?X-Expires=600&X-Signature=fixture",
+          "createdAt": "2026-11-02T09:40:00.5"
+        },
+        {
+          "id": 22,
+          "proofType": "LEASE_CONTRACT",
+          "originalName": "임대차계약서.png",
+          "contentType": "image/png",
+          "fileSize": 1048576,
+          "url": "/local-storage/proofs/22.png",
+          "createdAt": "2026-11-02T09:40:30"
+        }
+      ],
+      "createdAt": "2026-11-02T09:41:05.1",
+      "updatedAt": "2026-11-02T09:41:05.1"
+    },
+    "provider": {
+      "id": 5,
+      "name": "김제공",
+      "email": "provider@fixture.invalid",
+      "phone": null
+    },
+    "reviews": [
+      {
+        "id": 4,
+        "decision": "APPROVE",
+        "reason": null,
+        "checklist": {
+          "authorityVerified": true,
+          "addressMatched": true,
+          "buildingUnitMatched": true,
+          "areaMatched": true,
+          "usageMatched": true
+        },
+        "adminName": "관리자",
+        "reviewedAt": "2026-11-04T10:20:00.5"
+      },
+      {
+        "id": 3,
+        "decision": "REQUEST_REVISION",
+        "reason": "호실이 증빙과 다릅니다.",
+        "checklist": {
+          "authorityVerified": true,
+          "addressMatched": true,
+          "buildingUnitMatched": false,
+          "areaMatched": true,
+          "usageMatched": true
+        },
+        "adminName": "관리자",
+        "reviewedAt": "2026-10-30T15:00:00.25"
+      }
+    ],
+    "referenceLinks": [
+      {
+        "name": "건축물대장 열람 (정부24)",
+        "url": "https://www.gov.kr"
+      },
+      {
+        "name": "등기사항증명서 열람 (인터넷등기소)",
+        "url": "https://www.iros.go.kr"
+      },
+      {
+        "name": "부동산 공시가격 알리미",
+        "url": "https://www.realtyprice.kr"
+      },
+      {
+        "name": "등록 좌표 지도 (카카오맵)",
+        "url": "https://map.kakao.com/link/map/%EC%A0%95%EC%99%95%EC%97%AD,37.3517,126.7428"
+      }
+    ]
+  }
+}

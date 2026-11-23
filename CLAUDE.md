@@ -1,0 +1,5 @@
+# Implementation owner
+
+Current policy: docs/workflow/AI_ORCHESTRA.md and BRANCHING.md supersede historical fixed roles below. Use exactly the assigned Sonnet5.5 or Opus5.5 selector/effort only after provider verification; routine coding medium, difficult coding high. Task ownership determines writable files. A review-only assignment never permits source edits. No silent fallback, global configuration changes or unsolicited commits/pushes. The following first-milestone ownership is historical and not an active Task.
+
+Read AGENTS.md and docs/orchestration/admin-web-2026-10-26/scope.md. You own src/, public/, package/build/test files, .gitignore, README and docs/orchestration/admin-web-2026-10-26/implementation.md only (parent assignment supersedes earlier implementation-report.md name). Use current Figma high fidelity references and screenshots before edits. Implement functional mock login, dashboard, queue filters and review decisions with responsive sidebar, form validation and loading/empty/error/submitting states. Do not claim backend integration or production authorization. Report exact tests and limitations through Orca.

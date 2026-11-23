@@ -70,8 +70,9 @@ npm run build       # 타입 검사 + 프로덕션 빌드
 
 ## 배포
 
-- `develop` 브랜치를 Vercel에 배포합니다. 새 배포 주소가 생기면 백엔드 CORS 허용 목록에 추가해야 합니다(백엔드 PR #67).
-- 작업은 `feature/*`, `fix/*` 브랜치에서 하고 `develop`으로 PR을 올립니다.
+- Vercel 프로젝트(`dasi-siheung-web-develop`)는 Git에 연결되어 있지 않고 CLI(`vercel deploy --prod`)로 배포합니다. 브랜치를 병합해도 자동 배포되지 않습니다.
+- 새 배포 주소가 생기면 백엔드 CORS 허용 목록에 추가해야 합니다(백엔드 PR #67).
+- 작업은 `feature/*`, `fix/*` 브랜치에서 하고 `develop`으로 PR을 올립니다. 검증된 `develop`은 `main`으로 병합합니다.
 
 ## 현재 상태 (2026-11-17)
 

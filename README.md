@@ -45,7 +45,7 @@
 | 언어 · 프레임워크 | React 19, TypeScript 5.9, React Router 7 |
 | 빌드 | Vite 8 |
 | 스타일 | Vanilla CSS (디자인 토큰 · CSS 변수) |
-| 테스트 | Vitest 5, Testing Library, jsdom — 테스트 162건 |
+| 테스트 | Vitest 5, Testing Library, jsdom — 테스트 249건 통과(2026-11-17 로컬 실행) |
 | 배포 | Vercel (SPA rewrite: `vercel.json`) |
 
 ## 로컬 실행

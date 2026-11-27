@@ -1,7 +1,12 @@
 {
   "rewrites": [
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/location-terms", "destination": "/location-terms.html" },
+    { "source": "/account-deletion", "destination": "/account-deletion.html" },
+    { "source": "/account/delete", "destination": "/account-deletion.html" },
     {
-      "source": "/(.*)",
+      "source": "/((?!privacy(?:\\.html)?$|terms(?:\\.html)?$|location-terms(?:\\.html)?$|account-deletion(?:\\.html)?$|account/delete$).*)",
       "destination": "/index.html"
     }
   ]

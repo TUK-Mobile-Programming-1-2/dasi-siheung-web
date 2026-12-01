@@ -85,4 +85,5 @@ npm run build       # 타입 검사 + 프로덕션 빌드
 | --- | --- |
 | [backend](https://github.com/TUK-Mobile-Programming-1-2/dasi-siheung-backend) | Spring Boot API · PostgreSQL/PostGIS(Supabase) · Cloudtype 배포 |
 | [android](https://github.com/TUK-Mobile-Programming-1-2/dasi-siheung-android) | 이용자·공간 제공자 Android 앱 |
+| [ios](https://github.com/TUK-Mobile-Programming-1-2/dasi-siheung-ios) | 이용자·공간 제공자 iOS 앱 (SwiftUI) |
 | [web](https://github.com/TUK-Mobile-Programming-1-2/dasi-siheung-web) | **관리자 웹** |

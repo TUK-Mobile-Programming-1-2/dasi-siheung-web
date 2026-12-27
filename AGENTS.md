@@ -7,11 +7,11 @@ React 19, TypeScript 5.9, React Router 7, Vite 8, Vanilla CSS(Figma 디자인 �
 
 이 파일이 모든 AI 에이전트(Antigravity·Claude·Gemini·Codex 등)의 단일 원본이며, `CLAUDE.md`와 `GEMINI.md`는 `@AGENTS.md`로 이 문서를 참조합니다. 워크플로·브랜치·모델 상세는 [docs/workflow/BRANCHING.md](docs/workflow/BRANCHING.md), [docs/workflow/AI_ORCHESTRA.md](docs/workflow/AI_ORCHESTRA.md), [docs/workflow/model-routing.json](docs/workflow/model-routing.json), [ANTIGRAVITY.md](ANTIGRAVITY.md)를 함께 읽습니다.
 
-- **작업 소유권과 모델 운영**: 2026-10-27 6모델 오케스트라 정책이 과거 고정 작성자 역할을 대체합니다. Task별 단일 파일 소유자가 쓰기 권한을 가지며, 보고서 전용 검토·조사 배정에서는 지정된 보고서 파일 외 소스를 수정하지 않습니다.
+- **작업 소유권과 모델 운영**: Lee Woojin이 관리자 `ADM00–06`·상세·404 범위를 담당하며, 최신 기준은 `frontend-definition.txt`(2026-10-25)와 Figma v3(`twRqxJHU5E51kuZMdH6xjD`)입니다. 2026-10-27 6모델 오케스트라 정책이 과거 고정 작성자 역할을 대체하며, 단일 조정자가 작업·브랜치·증거 기록을 관리하고 Task별 단일 파일 소유자가 쓰기 권한을 가집니다. 보고서 전용 검토·조사 배정에서는 지정된 보고서 파일 외 소스를 수정하지 않습니다.
   - Claude: 공급자 확인 후 지정된 `Sonnet5.5`/`Opus5.5` 셀렉터·effort(일반 구현 `medium`, 고난도 `high`) 사용.
   - Google: `gemini-3.8-flash`(범위가 명확한 조사·초안)와 `gemini-4-argon`(사용자 표기 `agron`→Argon, 깊은 독립 검토) 사용. 공식 thinking level(`low`/`medium`/`high`)과 로컬 어댑터 실효 전달을 확인하며 CLI 플래그를 지어내지 않음.
   - 기존 문서의 전역 설정 변경 금지·무단 모델 전환 금지·비-Orca 서브에이전트 금지·별도 승인 없는 커밋/푸시/병합/삭제 금지 조항 중 아래 새 작업 규칙(1, 7, 8, 9, 10, 12, 13)과 충돌하는 항목은 삭제하지 않고 팀 합의로 정리합니다.
-- **작업 경계와 디자인·패키지 원칙**: 할당된 웹 루트/하위 디렉터리 안에서만 작업합니다. 기존 미커밋 파일을 보존하고, 미커밋 변경이 다른 브랜치 스냅샷에 존재한다고 주장하지 않습니다. UI 수정 전 Figma 고해상도 레퍼런스(`docs/orchestration/admin-web-2026-10-26/design/`)와 스크린샷을 참고하되 정적 에셋은 제공본을 그대로 씁니다. npm 작업은 로컬 캐시(`.npm-cache`)를 사용하며 호환 패키지 버전과 검사 결과를 사실대로 기록합니다.
+- **작업 경계와 디자인·패키지 원칙**: 할당된 웹 루트/하위 디렉터리 안에서만 작업합니다. 기존 미커밋 파일을 보존하고, 미커밋 변경이 다른 브랜치 스냅샷에 존재한다고 주장하지 않습니다. UI 수정 전 `figma-design-to-code`와 Figma 고해상도 레퍼런스(`docs/orchestration/admin-web-2026-10-26/design/`)·스크린샷을 참고하되 정적 에셋은 제공본을 그대로 씁니다. npm 작업은 로컬 캐시(`.npm-cache`)를 사용하며 호환 패키지 버전과 검사 결과를 사실대로 기록합니다.
 - **보존된 과거 이력(현재 활성 권한 아님)**: 1차 마일스톤(`docs/orchestration/admin-web-2026-10-26/scope.md`, `implementation.md`) 및 2026-10-27 백엔드 ping 연동(`docs/orchestration/backend-integration-2026-10-27/plan.md`) 기록은 과거 이력이며, 현재 코드는 실서버 관리자 API 16개 경로까지 연동된 상태입니다.
 
 ## 구조와 의존 방향
@@ -27,7 +27,7 @@ React 19, TypeScript 5.9, React Router 7, Vite 8, Vanilla CSS(Figma 디자인 �
 
 ## 설치 · 실행 · 테스트 · 린트 명령
 
-잠긴 패키지(`package-lock.json`)의 실제 요구 Node 버전은 `>=22.22.2 || >=24.15.0 || >=26.0.0`(`vitest 5.0.5`, `jsdom 30.1.3`)입니다.
+잠긴 패키지(`package-lock.json`)의 실제 요구 Node 버전은 `^22.22.2 || ^24.15.0 || >=26.0.0`(`vitest 5.0.5`, `jsdom 30.1.3`)입니다.
 
 - **실행해 확인한 명령** (Node `v26.8.2`, npm `11.19.1`):
   - `npm ci --cache .npm-cache` — 워크트리 내 의존성 설치 확인
@@ -62,7 +62,7 @@ React 19, TypeScript 5.9, React Router 7, Vite 8, Vanilla CSS(Figma 디자인 �
 - **회원·신고 UI 결함**: `src/Members.tsx`의 실서버 이용 정지는 확인 창 없이 즉시 실행되며, 정지 해제 실패 오류가 `inert` 뒤 본문에만 표시됩니다. `src/Members.tsx`·`src/Reports.tsx`는 `outcomeUnknown` 재전송 잠금이 빠져 있습니다.
 - **신고 화면 경쟁·포커스·집계**: `src/Reports.tsx`의 다시 시도가 `AbortSignal` 없이 호출돼 필터 전환 시 늦은 응답이 목록을 덮어쓸 수 있고, 조회 중 버튼 비활성화로 상세 모달 종료 후 포커스가 유실될 수 있으며, 상태별 건수는 현재 페이지 기준입니다.
 - **검수·대시보드 표시 불일치**: `src/Live.tsx` 검수 상세에 제공자 ID가 없어 `src/Members.tsx` 안내와 불일치하며 사진은 첫 장만 표시합니다. `README.md`에는 대시보드에 답변 대기 문의 수가 적혀 있으나 `src/adminApi.ts`·`src/Live.tsx` 대시보드에는 없고, `src/Live.tsx`에 신고 목록이 API에 없다는 과거 안내 문구가 남아 있습니다.
-- **문서·환경 불일치**: `README.md`는 Node 20 이상이라 적혀 있으나 잠긴 `vitest`/`jsdom`은 Node 22.22.2+ / 24.15+ / 26+를 요구하며 `package.json`에 `engines`가 없습니다. `.env.example`과 `src/systemApi.ts`의 기본 `VITE_API_BASE_URL`이 운영 서버를 가리킵니다.
+- **문서·환경 불일치**: `README.md`는 Node 20 이상이라 적혀 있으나 잠긴 `vitest`/`jsdom`은 `^22.22.2 || ^24.15.0 || >=26.0.0`을 요구하며 `package.json`에 `engines`가 없습니다. `.env.example`과 `src/systemApi.ts`의 기본 `VITE_API_BASE_URL`이 운영 서버를 가리킵니다.
 
 ## 작업 규칙
 
@@ -83,7 +83,7 @@ React 19, TypeScript 5.9, React Router 7, Vite 8, Vanilla CSS(Figma 디자인 �
 ## 이 프로젝트에 적용할 때
 
 - **계층 매핑 (규칙 2)**: 현재 `src/` 평면 구조에서 화면/UI(`App`, `Live`, `Reports`, `Members`, `Faqs`, `Inquiries`, `ServerConnection`, `ui`, `useModalFocus`, `liveFormat`) → 애플리케이션 세션(`sessionContext`, `session`) → 인프라/API·검증(`adminApi`, `systemApi`, `data`) 순으로 의존합니다. 새 기능이나 리팩터링 시 화면 파일에서 API 파싱·비즈니스 규칙·포맷팅을 분리하세요.
-- **중복 정리 대상 (규칙 3)**: 모달 포커스 트랩 5곳(`ui.tsx`, `Faqs.tsx`, `Reports.tsx`, `Members.tsx`, `Inquiries.tsx`), 목록 로더(`Live.tsx`의 `useLoader` vs 각 화면 자체 구현), 날짜 포맷(`liveFormat.ts` vs `Reports.tsx`/`Members.tsx`), 정지 기간 선택지.
+- **중복 정리 대상 (규칙 3)**: 모달 포커스 트랩 5곳(`src/ui.tsx`, `src/Faqs.tsx`, `src/Reports.tsx`, `src/Members.tsx`, `src/Inquiries.tsx`), 목록 로더(`src/Live.tsx`의 `useLoader` vs 각 화면 자체 구현), 날짜 포맷(`src/liveFormat.ts` vs `src/Reports.tsx`·`src/Members.tsx`), 정지 기간 선택지(`src/Reports.tsx`, `src/Members.tsx`).
 - **600줄 초과 파일 (규칙 4)**: `src/Reports.tsx`(842), `src/Live.test.tsx`(813), `src/Members.tsx`(756), `src/Faqs.tsx`(722), `src/Live.tsx`(701), `src/adminApi.ts`(625), `src/Faqs.test.tsx`(601) — 수정 시 책임 분리를 우선 검토하세요.
 - **로컬 검사 vs 미구축 검사 (규칙 6·8·12)**: 이 저장소에는 `.github/` GitHub Actions 워크플로가 없습니다(규칙 12 충돌 없음). "전체 CI"에 해당하는 로컬 검증 명령은 `npm run typecheck && npm test && npm run build`입니다. 아직 없는 검사는 ESLint/포매터, 파일 줄 수·의존 방향 가드, Git `pre-commit`/`pre-push` 훅, `package.json`의 `engines` 강제입니다.
 - **브랜치·머지·배포 주의 (규칙 1·7·8·9)**: 기본 브랜치는 `develop`입니다(`docs/workflow/BRANCHING.md`는 `develop`→`test`→`main` 승격과 별도 승인 정책을 둡니다). Vercel은 Git 자동 배포가 아니므로 PR 머지만으로 배포되지 않습니다.

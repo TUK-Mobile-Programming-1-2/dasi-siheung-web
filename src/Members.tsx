@@ -1,14 +1,14 @@
-import { useModalFocus } from './useModalFocus'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  adminEndpoints,
-  ApiError,
-  type MemberStatusResponse,
-} from './adminApi'
+import { ApiError } from './adminApi'
 import { mockApi, type AdminMemberItem } from './data'
-import { useSession } from './sessionContext'
+import { fmtDate, SUSPEND_DAY_OPTIONS } from './liveFormat'
+import { LiveMembers } from './LiveMembers'
 import { Badge, ConfirmDialog, Icon, useTitle, useToast } from './ui'
+import { useLoader } from './useLoader'
+import { useModalDialog } from './useModalFocus'
+
+export { LiveMembers }
 
 // ---------- 이용 정지 설정 모달 ----------
 
@@ -29,57 +29,55 @@ export function MemberSuspendModal({
 }: MemberSuspendModalProps) {
   const [days, setDays] = useState<number>(7)
   const [error, setError] = useState<string | null>(null)
+  const [unknownOutcome, setUnknownOutcome] = useState(false)
+  const inFlight = useRef(false)
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const daysId = useId()
 
-  useModalFocus()
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('select, button')?.focus()
-  }, [])
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && !busy) return onClose()
-    if (e.key !== 'Tab') return
-    const focusable = [
-      ...ref.current!.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled)'),
-    ]
-    if (!focusable.length) return e.preventDefault()
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      first.focus()
-    }
-  }
+  const { onKeyDown } = useModalDialog(ref, {
+    busy,
+    lockFocus: unknownOutcome,
+    onClose,
+    initialFocusSelector: 'select:not(:disabled), button:not(:disabled)',
+  })
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy || unknownOutcome || inFlight.current) return
+    inFlight.current = true
     setError(null)
     try {
       await onSubmit(days)
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message)
-      } else if (err instanceof Error) {
+      if (err instanceof ApiError && err.outcomeUnknown) {
+        setUnknownOutcome(true)
+        setError('처리 결과를 확인할 수 없어요. 중복 처리를 막으려고 다시 보내지 않았어요.')
+      } else if (err instanceof ApiError || err instanceof Error) {
         setError(err.message)
       } else {
         setError('이용 정지를 처리하지 못했어요.')
       }
+    } finally {
+      inFlight.current = false
     }
   }
 
   return createPortal(
-    <div className="scrim" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose() }}>
+    <div
+      className="scrim"
+      role="presentation"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onClose()
+      }}
+    >
       <div
         ref={ref}
         className="card dialog member-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onKeyDown={onKeyDown}
       >
         <header className="page-head">
@@ -104,13 +102,13 @@ export function MemberSuspendModal({
               id={daysId}
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              disabled={busy}
+              disabled={busy || unknownOutcome}
             >
-              <option value={7}>7일 (1주일)</option>
-              <option value={14}>14일 (2주일)</option>
-              <option value={30}>30일 (1개월)</option>
-              <option value={90}>90일 (3개월)</option>
-              <option value={365}>365일 (1년)</option>
+              {SUSPEND_DAY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -124,7 +122,7 @@ export function MemberSuspendModal({
             <button type="button" className="btn secondary" onClick={onClose} disabled={busy}>
               취소
             </button>
-            <button type="submit" className="btn primary" disabled={busy}>
+            <button type="submit" className="btn primary" disabled={busy || unknownOutcome} aria-busy={busy}>
               {busy ? '처리 중...' : `${days}일 정지 적용`}
             </button>
           </div>
@@ -161,11 +159,11 @@ export function DemoMembersView({
   const [statusFilter, setStatusFilter] = useState<'all' | 'ACTIVE' | 'SUSPENDED' | 'WITHDRAWN'>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
-  // 모달 상태
   const [suspendingMember, setSuspendingMember] = useState<AdminMemberItem | null>(null)
   const [unsuspendingMember, setUnsuspendingMember] = useState<AdminMemberItem | null>(null)
+  const [unsuspendError, setUnsuspendError] = useState<string | null>(null)
+  const [unsuspendUnknown, setUnsuspendUnknown] = useState(false)
 
-  // 상단 지표
   const stats = useMemo(() => {
     let users = 0
     let providers = 0
@@ -178,7 +176,6 @@ export function DemoMembersView({
     return { users, providers, suspended, total: members.length }
   }, [members])
 
-  // 필터링
   const filteredMembers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return members.filter((m) => {
@@ -194,10 +191,22 @@ export function DemoMembersView({
     })
   }, [members, roleFilter, statusFilter, searchQuery])
 
-  const formatDate = (iso: string) => {
-    const d = new Date(iso)
-    if (Number.isNaN(d.getTime())) return iso
-    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
+  const handleConfirmUnsuspend = async () => {
+    if (!unsuspendingMember || unsuspendUnknown) return
+    setUnsuspendError(null)
+    try {
+      await onUnsuspend(unsuspendingMember.id)
+      setUnsuspendingMember(null)
+    } catch (err) {
+      if (err instanceof ApiError && err.outcomeUnknown) {
+        setUnsuspendUnknown(true)
+        setUnsuspendError('처리 결과를 확인할 수 없어요. 중복 처리를 막으려고 다시 보내지 않았어요.')
+      } else if (err instanceof Error) {
+        setUnsuspendError(err.message)
+      } else {
+        setUnsuspendError('이용 정지 해제에 실패했어요.')
+      }
+    }
   }
 
   return (
@@ -209,7 +218,6 @@ export function DemoMembersView({
         </div>
       </header>
 
-      {/* KPI 지표 */}
       <section className="kpis" aria-label="회원 통계">
         <div className="card kpi">
           <span className="sub">전체 회원</span>
@@ -233,9 +241,7 @@ export function DemoMembersView({
         </div>
       </section>
 
-      {/* 툴바 */}
       <div className="toolbar">
-        {/* 역할 탭 */}
         <div className="tabs" role="tablist" aria-label="회원 역할 필터">
           <button
             role="tab"
@@ -271,7 +277,6 @@ export function DemoMembersView({
           </button>
         </div>
 
-        {/* 상태 필터 및 검색 */}
         <div className="filter-controls">
           <select
             className="select-filter"
@@ -317,7 +322,7 @@ export function DemoMembersView({
       {error && !loading && (
         <div className="card error-panel" role="alert">
           <p>{error}</p>
-          <button className="btn secondary sm" onClick={onReload}>
+          <button type="button" className="btn secondary sm" onClick={onReload}>
             다시 시도
           </button>
         </div>
@@ -329,7 +334,6 @@ export function DemoMembersView({
         </div>
       )}
 
-      {/* 회원 목록 */}
       {!loading && !error && filteredMembers.length > 0 && (
         <div className="members-list">
           {filteredMembers.map((member) => {
@@ -362,7 +366,7 @@ export function DemoMembersView({
                     <div className="member-sub-info">
                       <span>{member.email}</span>
                       <span className="divider">·</span>
-                      <span>가입일: {formatDate(member.createdAt)}</span>
+                      <span>가입일: {fmtDate(member.createdAt)}</span>
                       {member.role === 'PROVIDER' && member.spaceCount !== undefined && (
                         <>
                           <span className="divider">·</span>
@@ -378,7 +382,7 @@ export function DemoMembersView({
                     </div>
                     {isSuspended && member.suspendedUntil && (
                       <div className="suspended-notice">
-                        정지 기한: <b>{formatDate(member.suspendedUntil)}</b>까지 (로그인 차단 중)
+                        정지 기한: <b>{fmtDate(member.suspendedUntil)}</b>까지 (로그인 차단 중)
                       </div>
                     )}
                   </div>
@@ -393,7 +397,11 @@ export function DemoMembersView({
                     <button
                       type="button"
                       className="btn primary sm"
-                      onClick={() => setUnsuspendingMember(member)}
+                      onClick={() => {
+                        setUnsuspendError(null)
+                        setUnsuspendUnknown(false)
+                        setUnsuspendingMember(member)
+                      }}
                       disabled={isBusy}
                     >
                       {isBusy ? '처리 중...' : '정지 해제'}
@@ -415,7 +423,6 @@ export function DemoMembersView({
         </div>
       )}
 
-      {/* 이용 정지 모달 */}
       {suspendingMember && (
         <MemberSuspendModal
           memberId={suspendingMember.id}
@@ -429,250 +436,32 @@ export function DemoMembersView({
         />
       )}
 
-      {/* 정지 해제 확인 다이얼로그 */}
       {unsuspendingMember && (
         <ConfirmDialog
           title={`${unsuspendingMember.name} 회원의 정지를 해제할까요?`}
           body={
-            <p>
-              정지 상태를 해제하면 해당 회원은 즉시 정상적으로 로그인 및 서비스를 이용할 수 있습니다.
-            </p>
+            <div>
+              {unsuspendError && (
+                <div className="error-banner" role="alert">
+                  {unsuspendError}
+                </div>
+              )}
+              <p>
+                정지 상태를 해제하면 해당 회원은 즉시 정상적으로 로그인 및 서비스를 이용할 수 있습니다.
+              </p>
+            </div>
           }
           confirmLabel="정지 해제"
           busy={busyId === unsuspendingMember.id}
-          onCancel={() => setUnsuspendingMember(null)}
-          onConfirm={async () => {
-            await onUnsuspend(unsuspendingMember.id)
+          confirmDisabled={unsuspendUnknown}
+          onCancel={() => {
             setUnsuspendingMember(null)
+            setUnsuspendError(null)
+            setUnsuspendUnknown(false)
           }}
+          onConfirm={() => void handleConfirmUnsuspend()}
         />
       )}
-    </>
-  )
-}
-
-// ---------- LiveMembersView (실서버 모드 화면) ----------
-
-export function LiveMembers() {
-  useTitle('회원 관리')
-  const session = useSession()
-  const { toast, region } = useToast()
-
-  const [inputMemberId, setInputMemberId] = useState('')
-  const [suspendDays, setSuspendDays] = useState<number>(7)
-  const [busy, setBusy] = useState(false)
-  const [actionResult, setActionResult] = useState<MemberStatusResponse | null>(null)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [confirmUnsuspend, setConfirmUnsuspend] = useState<number | null>(null)
-
-  const handleSuspend = async (e: FormEvent) => {
-    e.preventDefault()
-    const trimmed = inputMemberId.trim()
-    const id = /^[1-9]\d{0,15}$/.test(trimmed) ? Number(trimmed) : null
-    if (!id || !Number.isSafeInteger(id)) {
-      setErrorMessage('유효한 회원 ID를 입력해 주세요.')
-      return
-    }
-    setBusy(true)
-    setErrorMessage(null)
-    setActionResult(null)
-
-    try {
-      const api = adminEndpoints(session.request)
-      const res = await api.suspendMember(id, suspendDays)
-      setActionResult(res)
-      toast(`${res.name} (#${res.memberId}) 회원을 ${suspendDays}일간 이용 정지했습니다.`)
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.status === 409) {
-          setErrorMessage('관리자 또는 이미 탈퇴한 회원은 정지할 수 없습니다. (409 CANNOT_SUSPEND_MEMBER)')
-        } else {
-          setErrorMessage(err.message)
-        }
-      } else if (err instanceof Error) {
-        setErrorMessage(err.message)
-      } else {
-        setErrorMessage('회원 이용 정지 요청에 실패했습니다.')
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleUnsuspend = async (id: number) => {
-    setBusy(true)
-    setErrorMessage(null)
-    try {
-      const api = adminEndpoints(session.request)
-      const res = await api.unsuspendMember(id)
-      setActionResult(res)
-      setConfirmUnsuspend(null)
-      toast(`${res.name} (#${res.memberId}) 회원의 정지를 해제했습니다.`)
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setErrorMessage(err.message)
-      } else if (err instanceof Error) {
-        setErrorMessage(err.message)
-      } else {
-        setErrorMessage('이용 정지 해제 요청에 실패했습니다.')
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const formatDate = (iso: string | null) => {
-    if (!iso) return '-'
-    const d = new Date(iso)
-    if (Number.isNaN(d.getTime())) return iso
-    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
-  }
-
-  return (
-    <>
-      <header className="page-head row">
-        <div>
-          <h1 className="display">회원 관리</h1>
-          <p className="sub">회원 계정 정지 및 해제 관리</p>
-        </div>
-      </header>
-
-      {/* 안내 카드 */}
-      <section className="card info-box">
-        <h2 className="section-title">
-          <Icon name="shield" />
-          실서버 회원 관리 API 안내
-        </h2>
-        <p className="sub">
-          실서버 백엔드 명세(OpenAPI)는 개인정보 및 보안 규정에 따라 전체 회원 목록 조회를 제공하지 않으며,
-          회원 ID 기반의 직접 이용 정지(<code>POST /api/v1/admin/members/&#123;memberId&#125;/suspend</code>) 및
-          정지 해제(<code>POST /api/v1/admin/members/&#123;memberId&#125;/unsuspend</code>) API를 제공합니다.
-        </p>
-        <p className="sub">
-          신고 센터나 공간 검수 내역에서 확인된 회원 ID를 아래에 입력하여 계정을 관리해 주세요.
-        </p>
-      </section>
-
-      {/* 직접 관리 폼 */}
-      <section className="card member-lookup-card">
-        <h2 className="section-title">회원 ID 직접 조치</h2>
-
-        {errorMessage && (
-          <div className="error-banner" role="alert">
-            {errorMessage}
-          </div>
-        )}
-
-        <form onSubmit={handleSuspend} className="lookup-form" noValidate>
-          <div className="field-row">
-            <div className="field flex-1">
-              <label htmlFor="memberIdInput">회원 ID (숫자)</label>
-              <input
-                id="memberIdInput"
-                type="number"
-                placeholder="예: 2"
-                value={inputMemberId}
-                onChange={(e) => setInputMemberId(e.target.value)}
-                min={1}
-                required
-                disabled={busy}
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="suspendDaysSelect">정지 기간</label>
-              <select
-                id="suspendDaysSelect"
-                value={suspendDays}
-                onChange={(e) => setSuspendDays(Number(e.target.value))}
-                disabled={busy}
-              >
-                <option value={7}>7일 (1주일)</option>
-                <option value={14}>14일 (2주일)</option>
-                <option value={30}>30일 (1개월)</option>
-                <option value={90}>90일 (3개월)</option>
-                <option value={365}>365일 (1년)</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-actions-row">
-            <button
-              type="button"
-              className="btn secondary"
-              onClick={() => {
-              const trimmed = inputMemberId.trim()
-              const id = /^[1-9]\d{0,15}$/.test(trimmed) ? Number(trimmed) : null
-              if (id && Number.isSafeInteger(id)) {
-                setErrorMessage(null)
-                setConfirmUnsuspend(id)
-              } else {
-                setErrorMessage('정지를 해제할 회원 ID를 입력해 주세요.')
-              }
-              }}
-              disabled={busy || !inputMemberId.trim()}
-            >
-              정지 즉시 해제
-            </button>
-            <button
-              type="submit"
-              className="btn primary"
-              disabled={busy || !inputMemberId.trim()}
-            >
-              {busy ? '처리 중...' : `${suspendDays}일 이용 정지 실행`}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {/* 최근 조치 결과 카드 */}
-      {actionResult && (
-        <section className="card result-card">
-          <h2 className="section-title">최근 조치 완료 결과</h2>
-          <div className="report-grid">
-            <div>
-              <small className="sub">회원 식별자</small>
-              <b>#{actionResult.memberId}</b>
-            </div>
-            <div>
-              <small className="sub">회원명</small>
-              <b>{actionResult.name}</b>
-            </div>
-            <div>
-              <small className="sub">현재 계정 상태</small>
-              <b>
-                {actionResult.status === 'SUSPENDED' ? (
-                  <Badge warn>이용 정지</Badge>
-                ) : (
-                  <span className="status-active-badge">정상</span>
-                )}
-              </b>
-            </div>
-            <div>
-              <small className="sub">정지 만료일</small>
-              <b>{formatDate(actionResult.suspendedUntil)}</b>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 정지 해제 다이얼로그 */}
-      {confirmUnsuspend !== null && (
-        <ConfirmDialog
-          title={`회원 #${confirmUnsuspend}의 이용 정지를 해제할까요?`}
-          body={
-            <p>
-              정지 해제 API를 호출하면 해당 회원은 즉시 정상 상태가 되며 다시 로그인할 수 있습니다.
-            </p>
-          }
-          confirmLabel="정지 해제 실행"
-          busy={busy}
-          onCancel={() => setConfirmUnsuspend(null)}
-          onConfirm={() => handleUnsuspend(confirmUnsuspend)}
-        />
-      )}
-
-      {region}
     </>
   )
 }
@@ -681,35 +470,23 @@ export function LiveMembers() {
 
 export function DemoMembers() {
   const { toast, region } = useToast()
-  const [members, setMembers] = useState<AdminMemberItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
+  const { state, reload, setData } = useLoader(() => mockApi.listMembers(), [])
 
-  const loadMembers = useCallback(() => {
-    setLoading(true)
-    setError(null)
-    mockApi
-      .listMembers()
-      .then((data) => {
-        setMembers(data)
-        setLoading(false)
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : '회원 목록을 불러오지 못했어요.')
-        setLoading(false)
-      })
-  }, [])
-
-  useEffect(() => {
-    loadMembers()
-  }, [loadMembers])
+  const loading = state.status === 'loading'
+  const error =
+    state.status === 'error'
+      ? state.error instanceof Error
+        ? state.error.message
+        : '회원 목록을 불러오지 못했어요.'
+      : null
+  const members = state.status === 'ready' ? state.data : []
 
   const handleSuspend = async (memberId: number, days: number) => {
     setBusyId(memberId)
     try {
       const res = await mockApi.suspendMember(memberId, days)
-      setMembers((prev) =>
+      setData((prev) =>
         prev.map((m) =>
           m.id === memberId
             ? { ...m, status: 'SUSPENDED', suspendedUntil: res.suspendedUntil }
@@ -726,7 +503,7 @@ export function DemoMembers() {
     setBusyId(memberId)
     try {
       const res = await mockApi.unsuspendMember(memberId)
-      setMembers((prev) =>
+      setData((prev) =>
         prev.map((m) =>
           m.id === memberId
             ? { ...m, status: 'ACTIVE', suspendedUntil: null }
@@ -745,7 +522,7 @@ export function DemoMembers() {
         members={members}
         loading={loading}
         error={error}
-        onReload={loadMembers}
+        onReload={reload}
         onSuspend={handleSuspend}
         onUnsuspend={handleUnsuspend}
         busyId={busyId}

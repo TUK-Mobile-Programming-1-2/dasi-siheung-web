@@ -5,6 +5,7 @@ import {
   parseDashboard,
   parseFaqItem,
   parseFaqList,
+  parseInquiryItem,
   parseMemberStatus,
   parseReportItem,
   parseReportPhoto,
@@ -379,6 +380,64 @@ describe('faq parsing and endpoints', () => {
 
     expect(() => parseReportItem({ ...rawReport, targetType: 'UNKNOWN' })).toThrow(ApiError)
     expect(() => parseReportItem({ ...rawReport, reason: 'INVALID_REASON' })).toThrow(ApiError)
+
+    // #1: 삭제된 대상 및 상세 내용 누락(null/omitted) 신고를 정상 파싱한다.
+    const deletedTargetReport = parseReportItem({
+      ...rawReport,
+      targetSummary: null,
+      targetVisible: false,
+      ownerId: null,
+      ownerName: null,
+      ownerStatus: null,
+      detail: null,
+    })
+    expect(deletedTargetReport).toMatchObject({
+      targetSummary: null,
+      ownerId: null,
+      ownerName: null,
+      ownerStatus: null,
+      detail: null,
+    })
+
+    const omittedFieldsReport = { ...rawReport } as Record<string, unknown>
+    delete omittedFieldsReport.targetSummary
+    delete omittedFieldsReport.ownerId
+    delete omittedFieldsReport.ownerName
+    delete omittedFieldsReport.ownerStatus
+    delete omittedFieldsReport.detail
+    expect(parseReportItem(omittedFieldsReport)).toMatchObject({
+      targetSummary: null,
+      ownerId: null,
+      ownerName: null,
+      ownerStatus: null,
+      detail: null,
+    })
+
+    // null 허용 필드라도 잘못된 타입이 들어오면 여전히 거부한다.
+    expect(() => parseReportItem({ ...rawReport, ownerId: 'bad' })).toThrow(ApiError)
+    expect(() => parseReportItem({ ...rawReport, ownerId: -1 })).toThrow(ApiError)
+    expect(() => parseReportItem({ ...rawReport, ownerStatus: 'BOGUS' })).toThrow(ApiError)
+    expect(() => parseReportItem({ ...rawReport, targetSummary: 123 })).toThrow(ApiError)
+    expect(() => parseReportItem({ ...rawReport, detail: 123 })).toThrow(ApiError)
+
+    // #8: 문의 응답은 ADMIN 역할을 허용하고 미정의 역할은 거부한다.
+    const rawInquiry = {
+      id: 1,
+      memberId: 9,
+      memberName: '운영자',
+      memberRole: 'ADMIN',
+      memberStatus: 'ACTIVE',
+      category: 'ACCOUNT',
+      content: '승격 전 등록한 문의',
+      status: 'WAITING',
+      answer: null,
+      answeredAt: null,
+      photoCount: 0,
+      photos: null,
+      createdAt: '2026-10-20T21:00:00',
+    }
+    expect(parseInquiryItem(rawInquiry).memberRole).toBe('ADMIN')
+    expect(() => parseInquiryItem({ ...rawInquiry, memberRole: 'SUPERUSER' })).toThrow(ApiError)
 
     const rawMemberStatus = {
       memberId: 2,

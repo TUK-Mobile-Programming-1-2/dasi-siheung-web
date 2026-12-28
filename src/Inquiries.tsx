@@ -1,5 +1,4 @@
-import { useModalFocus } from './useModalFocus'
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
   adminEndpoints,
@@ -13,13 +12,12 @@ import {
   type InquiryItem,
   type InquiryStatus,
 } from './adminApi'
-import { fmtDateTime } from './liveFormat'
+import { fmtDateTime, MEMBER_STATUS_LABEL, ROLE_LABEL } from './liveFormat'
 import { useSession } from './sessionContext'
 import { Badge, useTitle, useToast } from './ui'
+import { useModalDialog } from './useModalFocus'
 
 const PAGE_SIZE = 20
-const ROLE_LABEL = { USER: '이용자', PROVIDER: '공간 제공자' } as const
-const MEMBER_STATUS_LABEL = { ACTIVE: '정상', SUSPENDED: '정지됨', WITHDRAWN: '탈퇴' } as const
 
 function errorText(e: unknown, fallback: string): string {
   if (isForbidden(e)) return '1:1 문의를 처리할 권한이 없어요.'
@@ -39,6 +37,7 @@ function InquiryDialog({ id, onClose, onAnswered }: {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [answer, setAnswer] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [unknownOutcome, setUnknownOutcome] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -57,25 +56,16 @@ function InquiryDialog({ id, onClose, onAnswered }: {
     return () => controller.abort()
   }, [load])
 
-  // 모달 동안 앱 루트를 inert로 막고, 닫히면 연 버튼으로 포커스를 돌려준다.
-  useModalFocus()
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('button, textarea')?.focus()
-  }, [])
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && !submitting) return onClose()
-    if (e.key !== 'Tab') return
-    const focusable = [...ref.current!.querySelectorAll<HTMLElement>('button:not(:disabled), textarea:not(:disabled), a[href]')]
-    if (!focusable.length) return e.preventDefault()
-    const first = focusable[0], last = focusable[focusable.length - 1]
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
-  }
+  const { onKeyDown } = useModalDialog(ref, {
+    busy: submitting,
+    lockFocus: unknownOutcome,
+    onClose,
+    initialFocusSelector: 'button:not(:disabled), textarea:not(:disabled)',
+  })
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (submitting || !item) return
+    if (submitting || unknownOutcome || !item) return
     const text = answer.trim()
     if (!text) return setFormError('답변 내용을 입력해 주세요.')
     if (text.length > INQUIRY_ANSWER_MAX) return setFormError(`답변은 ${INQUIRY_ANSWER_MAX}자까지 쓸 수 있어요.`)
@@ -86,6 +76,7 @@ function InquiryDialog({ id, onClose, onAnswered }: {
       setItem(updated)
       onAnswered(updated)
     } catch (err) {
+      if (err instanceof ApiError && err.outcomeUnknown) setUnknownOutcome(true)
       setFormError(errorText(err, '답변을 등록하지 못했어요. 잠시 후 다시 시도해 주세요.'))
       // 다른 관리자가 먼저 답했다면 상세를 다시 받아 등록된 답변을 보여준다.
       if (err instanceof ApiError && err.code === 'INQUIRY_ALREADY_ANSWERED') load()
@@ -98,20 +89,28 @@ function InquiryDialog({ id, onClose, onAnswered }: {
 
   return createPortal(
     <div className="scrim" role="presentation" onClick={(e) => { if (e.target === e.currentTarget && !submitting) onClose() }}>
-      <div ref={ref} className="card dialog report-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+      <div
+        ref={ref}
+        className="card dialog report-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
+      >
         <header className="page-head row">
           <div>
             <h2 id={titleId} className="display">1:1 문의 #{id}</h2>
             {item && <p className="sub">접수 {fmtDateTime(item.createdAt)}</p>}
           </div>
-          <button className="btn secondary sm" onClick={onClose} disabled={submitting} aria-label="닫기">✕</button>
+          <button type="button" className="btn secondary sm" onClick={onClose} disabled={submitting} aria-label="닫기">✕</button>
         </header>
 
         {!item && !loadError && <p className="sub" role="status">문의를 불러오는 중이에요…</p>}
         {loadError && (
           <div className="error-panel" role="alert">
             <p>{loadError}</p>
-            <button className="btn secondary sm" onClick={() => load()}>다시 시도</button>
+            <button type="button" className="btn secondary sm" onClick={() => load()}>다시 시도</button>
           </div>
         )}
 
@@ -160,13 +159,13 @@ function InquiryDialog({ id, onClose, onAnswered }: {
                 {formError && <div className="error-banner" role="alert">{formError}</div>}
                 <div className="field">
                   <label htmlFor={answerId}>답변 내용</label>
-                  <textarea id={answerId} rows={6} value={answer} maxLength={INQUIRY_ANSWER_MAX} disabled={submitting}
+                  <textarea id={answerId} rows={6} value={answer} maxLength={INQUIRY_ANSWER_MAX} disabled={submitting || unknownOutcome}
                     onChange={(e) => setAnswer(e.target.value)} placeholder="문의한 회원이 바로 이해할 수 있게 구체적으로 적어 주세요." />
                   <div className="char-count">{answer.length} / {INQUIRY_ANSWER_MAX}자</div>
                 </div>
                 <div className="dialog-actions">
                   <button type="button" className="btn secondary" onClick={onClose} disabled={submitting}>닫기</button>
-                  <button type="submit" className="btn primary" disabled={submitting} aria-busy={submitting}>
+                  <button type="submit" className="btn primary" disabled={submitting || unknownOutcome} aria-busy={submitting}>
                     {submitting ? '등록 중…' : '답변 등록'}
                   </button>
                 </div>
@@ -256,7 +255,7 @@ export function LiveInquiries() {
       {error && (
         <div className="card error-panel" role="alert">
           <p>{error}</p>
-          <button className="btn secondary sm" onClick={() => load(items.length === 0 ? 0 : paging.next, tab)}>다시 시도</button>
+          <button type="button" className="btn secondary sm" onClick={() => load(items.length === 0 ? 0 : paging.next, tab)}>다시 시도</button>
         </div>
       )}
 
@@ -304,7 +303,7 @@ export function LiveInquiries() {
 
       {paging.hasNext && !error && (
         <div className="dialog-actions">
-          <button className="btn secondary" onClick={() => load(paging.next, tab)} disabled={loading} aria-busy={loading}>
+          <button type="button" className="btn secondary" onClick={() => load(paging.next, tab)} disabled={loading} aria-busy={loading}>
             {loading ? '불러오는 중…' : '더 보기'}
           </button>
         </div>

@@ -104,10 +104,30 @@ describe('LiveInquiries', () => {
 })
 
 describe('parseInquiryItem', () => {
-  test('accepts the contract example and rejects an unknown category', () => {
+  test('accepts the contract example including ADMIN role and rejects an unknown category or role', () => {
     expect(parseInquiryItem(waiting).id).toBe(12)
+    expect(parseInquiryItem({ ...waiting, memberRole: 'ADMIN' }).memberRole).toBe('ADMIN')
     expect(() => parseInquiryItem({ ...waiting, category: 'NOPE' })).toThrow(ApiError)
+    expect(() => parseInquiryItem({ ...waiting, memberRole: 'SUPERUSER' })).toThrow(ApiError)
   })
+})
+
+test('#8: displays inquiries authored by ADMIN role members in both list and detail dialog', async () => {
+  const user = userEvent.setup()
+  const adminInquiry: InquiryItem = { ...waiting, id: 77, memberId: 3, memberName: '시흥관리자', memberRole: 'ADMIN', content: '승격 이전 문의' }
+  const adminDetail: InquiryItem = { ...adminInquiry, photos: [] }
+  new FakeServer()
+    .on('GET /api/v1/admin/inquiries', page([adminInquiry]))
+    .on('GET /api/v1/admin/inquiries/77', json({ success: true, data: adminDetail }))
+    .install()
+  renderScreen()
+
+  expect(await screen.findByText('승격 이전 문의')).toBeInTheDocument()
+  expect(screen.getByText('#3 · 관리자')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: '답변하기' }))
+  const dialog = await screen.findByRole('dialog')
+  expect(await within(dialog).findByText(/시흥관리자 \(#3\) · 관리자/)).toBeInTheDocument()
 })
 
 test('answering one of 21 waiting inquiries restarts the offset and keeps last inquiry', async () => {

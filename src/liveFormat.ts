@@ -1,5 +1,5 @@
-// 실서버 화면용 표시 문구. 서버 enum의 한국어 이름(backend LabeledEnum)을 옮겼고, 모르는 값은 원문을 그대로 보여 준다.
-import type { Proof, ReviewDecision, SpaceDetail, SpaceStatus } from './adminApi'
+// 실서버 화면용 표시 문구 및 공용 포맷·상수. 서버 enum의 한국어 이름(backend LabeledEnum)을 옮겼고, 모르는 값은 원문을 그대로 보여 준다.
+import type { MemberAccountStatus, Proof, ReviewDecision, Role, SpaceDetail, SpaceStatus } from './adminApi'
 
 export const STATUS_LABEL: Record<SpaceStatus, string> = {
   PENDING_REVIEW: '검수 대기', REVISION_REQUESTED: '수정 요청', ON_HOLD: '공개 보류', PUBLISHED: '공개', PAUSED: '일시 중단', HIDDEN: '숨김',
@@ -16,28 +16,48 @@ export const COMMERCIAL_THEME_LABEL: Record<string, string> = {
   FOOD_ALLEY: '먹자골목', CHICKEN_ALLEY: '치킨골목', CAFE_STREET: '카페거리', CAMPUS_TOWN: '대학가',
   WATERFRONT: '수변 관광지', RESIDENTIAL: '주거 밀집 상권', INDUSTRIAL: '산업단지 배후 상권',
 }
+export const ROLE_LABEL: Record<Role, string> = {
+  USER: '이용자',
+  PROVIDER: '공간 제공자',
+  ADMIN: '관리자',
+}
+export const MEMBER_STATUS_LABEL: Record<MemberAccountStatus, string> = {
+  ACTIVE: '정상',
+  SUSPENDED: '정지됨',
+  WITHDRAWN: '탈퇴',
+}
+export const SUSPEND_DAY_OPTIONS = [
+  { value: 7, label: '7일 (1주일)' },
+  { value: 14, label: '14일 (2주일)' },
+  { value: 30, label: '30일 (1개월)' },
+  { value: 90, label: '90일 (3개월)' },
+  { value: 365, label: '365일 (1년)' },
+] as const
+
 export const label = (map: Record<string, string>, key: string) => map[key] ?? key
 
 // 서버 처리 결과별 실제 효과 (Space.review / ReviewDecision.resultStatus). 확인 대화상자에 그대로 보여 준다.
-export const DECISION_EFFECT: Record<ReviewDecision, { label: string; desc: string; effect: string }> = {
+export const DECISION_EFFECT: Record<ReviewDecision, { label: string; effect: string }> = {
   APPROVE: {
-    label: '공개 승인', desc: '지도와 목록에 바로 공개해요',
+    label: '공개 승인',
     effect: "공간 상태가 '공개'로 바뀌어 이용자의 지도·목록에 바로 보여요. 검수 이력이 남고, 이 화면에서는 되돌릴 수 없어요.",
   },
   REQUEST_REVISION: {
-    label: '수정 요청', desc: '코멘트와 함께 제공자에게 보완을 요청해요',
+    label: '수정 요청',
     effect: "공간 상태가 '수정 요청'으로 바뀌고 아래 사유가 제공자에게 그대로 보여요. 제공자가 고쳐 다시 제출하면 '검수 대기'로 돌아와요.",
   },
   HOLD: {
-    label: '공개 보류', desc: '증빙이 부족해 비공개로 유지해요',
+    label: '공개 보류',
     effect: "공간 상태가 '공개 보류'로 바뀌어 비공개로 유지되고 아래 사유가 제공자에게 그대로 보여요. 제공자가 다시 제출하면 '검수 대기'로 돌아와요.",
   },
 }
 
 // 서버의 LocalDateTime에는 시간대가 없다. Date로 바꾸지 않고 적힌 그대로 보여 줘 시간대를 지어내지 않는다.
-export const fmtMonthDay = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}`
-export const fmtDate = (iso: string) => `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}`
-export const fmtDateTime = (iso: string) => `${fmtDate(iso)} ${iso.slice(11, 16)}`
+export const fmtMonthDay = (iso: string) => (iso.length >= 10 ? `${iso.slice(5, 7)}.${iso.slice(8, 10)}` : iso)
+export const fmtDate = (iso: string) => (iso.length >= 10 ? `${iso.slice(0, 4)}.${iso.slice(5, 7)}.${iso.slice(8, 10)}` : iso)
+export const fmtDateTime = (iso: string) => (iso.length >= 16 ? `${fmtDate(iso)} ${iso.slice(11, 16)}` : fmtDate(iso))
+export const fmtDateOrDash = (iso: string | null) => (iso ? fmtDate(iso) : '-')
+export const fmtDateTimeOrDash = (iso: string | null) => (iso ? fmtDateTime(iso) : '-')
 
 export const fmtBytes = (n: number) => (n < 1024 ? `${n}B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)}KB` : `${(n / 1024 / 1024).toFixed(1)}MB`)
 
@@ -47,6 +67,9 @@ export function parseSpaceId(raw: string | undefined): number | null {
   const n = Number(raw)
   return Number.isSafeInteger(n) ? n : null
 }
+
+/** 사용자 입력 문자열 ID를 앞뒤 공백 제거 후 양의 안전한 정수로 파싱한다. */
+export const parsePositiveId = (raw: string | undefined): number | null => parseSpaceId(raw?.trim())
 
 /** 파일명은 nullable(서버가 브라우저가 보낸 이름을 그대로 저장). 없거나 공백이면 증빙 ID로 안정적인 이름을 만든다. */
 export function proofFileName(p: Pick<Proof, 'id' | 'originalName'>): { name: string; missing: boolean } {

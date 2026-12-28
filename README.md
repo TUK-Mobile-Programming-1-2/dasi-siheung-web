@@ -18,7 +18,7 @@
 | 경로 | 화면 | 주요 기능 | API (`/api/v1/admin/...`) |
 | --- | --- | --- | --- |
 | `/login` | 로그인 | 관리자 계정만 진입 | 인증 API |
-| `/dashboard` | 대시보드 | 검수 대기·공개 공간·검토 중 신청·처리 대기 신고·답변 대기 문의 수 | `dashboard` |
+| `/dashboard` | 대시보드 | 검수 대기·공개 공간·검토 중 신청·처리 대기 신고 수, 검수 대기 목록·최근 등록 공간 | `dashboard` |
 | `/reviews`, `/reviews/:id` | 공간 검수 | 상태별 대기열(페이지네이션), 증빙·5개 확인 항목, 승인·수정 요청·공개 보류(사유 최대 1000자) | `spaces`, `spaces/{id}/reviews` |
 | `/spaces` | 공간 등록 현황 | 등록 현황(ADM-05), 상권 테마 보정 | `spaces`, `spaces/{id}/theme` |
 | `/reports` | 신고 관리 | 신고 목록·상세(증거 사진), 처리 | `reports`, `reports/{id}/resolve` |
@@ -50,7 +50,7 @@
 
 ## 로컬 실행
 
-Node.js 20 이상, npm 10 이상이 필요합니다.
+Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`(22.22.2 이상 22.x, 24.15.0 이상 24.x, 또는 26.0.0 이상)과 npm 10 이상이 필요합니다(`package.json` `engines.node` 기준).
 
 ```sh
 npm ci
@@ -62,10 +62,22 @@ npm run dev                  # http://localhost:5173
 - `VITE_*` 값은 브라우저 번들에 들어가므로 토큰·비밀번호를 넣지 마세요.
 - 관리자 계정은 가입이 아니라 DB 승격으로 만듭니다(백엔드 `docs/ADMIN_GUIDE.md`).
 
+### 로컬 검사 및 pre-push 훅
+
+이 저장소는 GitHub Actions(`.github/workflows`) 대신 로컬 전체 검사와 `pre-push` 훅으로 검증합니다.
+
 ```sh
-npm test            # 단위·통합 테스트
+npm run check       # 전체 검사 (check:no-ci → typecheck → test → build)
+npm run check:no-ci # .github/workflows 디렉터리 미존재 확인
 npm run typecheck   # 타입 검사
+npm test            # 단위·통합 테스트
 npm run build       # 타입 검사 + 프로덕션 빌드
+```
+
+푸시 전에 `npm run check`를 자동 실행하려면 로컬 저장소에서 훅 경로를 한 번 설정하세요.
+
+```sh
+git config core.hooksPath .githooks
 ```
 
 ## 배포

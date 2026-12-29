@@ -10,3 +10,5 @@ dist/
 .playwright-mcp/
 .mcp.json
 .vitest/
+graphify-out/
+.worktrees/

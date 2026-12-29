@@ -192,6 +192,8 @@ describe('dashboard', () => {
     expect(document.body).not.toHaveTextContent(/평균 대기|이번 주 확정 예약|예시 48/)
     expect(await screen.findByRole('link', { name: '공간 검수 25건' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '신고 센터 1건' })).toBeInTheDocument()
+    expect(screen.getByText(/신고 상세 목록은 신고 센터에서 확인할 수 있어요/)).toBeInTheDocument()
+    expect(screen.queryByText(/신고 목록은 이번 API에 없어/)).toBeNull()
     expect(screen.getAllByText('최근 등록된 공간').length).toBeGreaterThan(0)
     expect(server.to(SPACES)[0].query.get('status')).toBe('PENDING_REVIEW')
     expect(server.to(SPACES)[0].query.get('size')).toBe('3')
@@ -328,6 +330,8 @@ describe('review detail and decision', () => {
     expect(screen.getByText('○○빌딩 1층 101호')).toBeInTheDocument()
     expect(screen.getByText('66㎡')).toBeInTheDocument()
     expect(screen.getByText('제2종 근린생활시설')).toBeInTheDocument()
+    expect(screen.getByText('회원 ID')).toBeInTheDocument()
+    expect(screen.getByText('#5')).toBeInTheDocument()
     expect(screen.getByText('provider@fixture.invalid')).toBeInTheDocument()
     expect(screen.getByText('등록 안 됨')).toBeInTheDocument() // phone: null
     const remote = screen.getByRole('link', { name: '등기사항증명서 등기사항증명서.pdf 열기' })

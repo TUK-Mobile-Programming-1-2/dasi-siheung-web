@@ -1,6 +1,4 @@
-import { useModalFocus } from './useModalFocus'
-import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useMemo, useState } from 'react'
 import {
   adminEndpoints,
   ApiError,
@@ -13,197 +11,12 @@ import {
   type FaqUpdateBody,
 } from './adminApi'
 import { mockApi } from './data'
+import { FaqFormModal } from './FaqFormModal'
 import { useSession } from './sessionContext'
 import { Badge, ConfirmDialog, Icon, useTitle, useToast } from './ui'
+import { useLoader } from './useLoader'
 
-interface FaqFormModalProps {
-  initial: FaqItem | null
-  busy: boolean
-  onClose: () => void
-  onSubmit: (body: FaqCreateBody) => Promise<void>
-}
-
-export function FaqFormModal({ initial, busy, onClose, onSubmit }: FaqFormModalProps) {
-  const [category, setCategory] = useState<FaqCategory>(initial?.category ?? 'ACCOUNT')
-  const [question, setQuestion] = useState(initial?.question ?? '')
-  const [answer, setAnswer] = useState(initial?.answer ?? '')
-  const [touched, setTouched] = useState({ question: false, answer: false })
-  const [unknownOutcome, setUnknownOutcome] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-  const ref = useRef<HTMLDivElement>(null)
-
-  const titleId = useId()
-  const questionErrId = useId()
-  const answerErrId = useId()
-
-  const questionTrimmed = question.trim()
-  const answerTrimmed = answer.trim()
-
-  const questionError = touched.question && !questionTrimmed ? '질문을 입력해 주세요.' : null
-  const answerError = touched.answer && !answerTrimmed ? '답변을 입력해 주세요.' : null
-
-  // 모달 포커스 트랩 및 inert 처리
-  useModalFocus()
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('input, select, textarea')?.focus()
-  }, [])
-
-  // 비활성화된 버튼에서 BODY로 빠지는 포커스를 모달 안에 유지한다.
-  useLayoutEffect(() => {
-    if (!busy && !unknownOutcome) return
-    const active = document.activeElement
-    if (!ref.current?.contains(active) || active?.matches(':disabled')) ref.current?.focus()
-  }, [busy, unknownOutcome])
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && !busy) return onClose()
-    if (e.key !== 'Tab') return
-    const focusable = [
-      ...ref.current!.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)',
-      ),
-    ]
-    if (!focusable.length) return e.preventDefault()
-    const first = focusable[0],
-      last = focusable[focusable.length - 1]
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && (document.activeElement === last || document.activeElement === ref.current)) {
-      e.preventDefault()
-      first.focus()
-    }
-  }
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (busy || unknownOutcome) return
-    setTouched({ question: true, answer: true })
-    if (!questionTrimmed || !answerTrimmed) return
-    setFormError(null)
-    try {
-      await onSubmit({
-        category,
-        question: questionTrimmed,
-        answer: answerTrimmed,
-      })
-    } catch (err) {
-      if (err instanceof ApiError && err.outcomeUnknown) {
-        setUnknownOutcome(true)
-        setFormError('처리 결과를 확인할 수 없어요. 닫고 목록을 새로고침해 반영 여부를 확인해 주세요.')
-      } else if (err instanceof ApiError) {
-        if (err.status === 400 && err.fieldErrors.length > 0) {
-          setFormError(err.fieldErrors.map((f) => `${f.field}: ${f.reason}`).join(', '))
-        } else {
-          setFormError(err.message)
-        }
-      } else if (err instanceof Error) {
-        setFormError(err.message)
-      } else {
-        setFormError('저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
-      }
-    }
-  }
-
-  const titleText = initial ? '자주 묻는 질문 수정' : '자주 묻는 질문 추가'
-  const submitText = initial ? '수정 완료' : '추가하기'
-
-  return createPortal(
-    <div className="scrim" onClick={busy ? undefined : onClose}>
-      <div
-        ref={ref}
-        className="dialog card faq-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={onKeyDown}
-      >
-        <h2 id={titleId} className="title">
-          {titleText}
-        </h2>
-        <form onSubmit={handleSubmit} noValidate className="panel" style={{ padding: 0 }}>
-          <div className="field">
-            <label htmlFor="faq-category">분류</label>
-            <select
-              id="faq-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as FaqCategory)}
-              disabled={busy}
-            >
-              {FAQ_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {FAQ_CATEGORY_LABELS[c]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="faq-question">질문 (최대 200자)</label>
-            <input
-              id="faq-question"
-              type="text"
-              value={question}
-              maxLength={200}
-              placeholder="자주 묻는 질문을 입력해 주세요"
-              onChange={(e) => setQuestion(e.target.value)}
-              onBlur={() => setTouched((t) => ({ ...t, question: true }))}
-              aria-invalid={!!questionError}
-              aria-describedby={questionError ? questionErrId : undefined}
-              disabled={busy}
-            />
-            <div className="char-count">{question.length} / 200자</div>
-            {questionError && (
-              <small id={questionErrId} className="error">
-                {questionError}
-              </small>
-            )}
-          </div>
-
-          <div className="field">
-            <label htmlFor="faq-answer">답변 (최대 2000자, 줄바꿈 가능)</label>
-            <textarea
-              id="faq-answer"
-              rows={6}
-              value={answer}
-              maxLength={2000}
-              placeholder="답변 내용을 입력해 주세요"
-              onChange={(e) => setAnswer(e.target.value)}
-              onBlur={() => setTouched((t) => ({ ...t, answer: true }))}
-              aria-invalid={!!answerError}
-              aria-describedby={answerError ? answerErrId : undefined}
-              disabled={busy}
-            />
-            <div className="char-count">{answer.length} / 2000자</div>
-            {answerError && (
-              <small id={answerErrId} className="error">
-                {answerError}
-              </small>
-            )}
-          </div>
-
-          {formError && (
-            <p className="error" role="alert">
-              {formError}
-            </p>
-          )}
-
-          <div className="dialog-actions">
-            <button type="button" className="btn secondary" onClick={onClose} disabled={busy}>
-              취소
-            </button>
-            <button type="submit" className="btn primary" disabled={busy || unknownOutcome} aria-busy={busy}>
-              {busy ? '저장 중…' : submitText}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>,
-    document.body,
-  )
-}
+export { FaqFormModal }
 
 interface FaqsViewProps {
   faqs: FaqItem[]
@@ -238,9 +51,11 @@ export function FaqsView({
   const [deletingFaq, setDeletingFaq] = useState<FaqItem | null>(null)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => { setMutationUnknown(false); setDeleteError(null) }, [faqs])
+  useEffect(() => {
+    setMutationUnknown(false)
+    setDeleteError(null)
+  }, [faqs])
 
-  // 카테고리별 개수 카운트
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { ALL: faqs.length }
     for (const c of FAQ_CATEGORIES) {
@@ -249,7 +64,6 @@ export function FaqsView({
     return counts
   }, [faqs])
 
-  // 필터링된 목록
   const filteredFaqs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return faqs.filter((f) => {
@@ -260,7 +74,6 @@ export function FaqsView({
     })
   }, [faqs, selectedCategory, searchQuery])
 
-  // 순서 변경은 필터나 검색어가 없을 때(전체 보기) 활성화
   const canReorder = selectedCategory === 'ALL' && !searchQuery.trim()
 
   const handleMove = async (currentIndex: number, direction: -1 | 1) => {
@@ -310,7 +123,9 @@ export function FaqsView({
     } catch (err) {
       const unknown = err instanceof ApiError && err.outcomeUnknown
       if (unknown) setMutationUnknown(true)
-      setDeleteError(unknown ? '처리 결과를 확인할 수 없어요. 닫고 목록을 새로고침해 주세요.' : '삭제하지 못했어요. 다시 시도해 주세요.')
+      setDeleteError(
+        unknown ? '처리 결과를 확인할 수 없어요. 닫고 목록을 새로고침해 주세요.' : '삭제하지 못했어요. 다시 시도해 주세요.',
+      )
     } finally {
       setBusy(false)
     }
@@ -318,7 +133,22 @@ export function FaqsView({
 
   return (
     <>
-      {mutationUnknown && <div role="alert" className="card error-panel"><p>처리 결과를 확인할 수 없어요. 목록을 새로고침해 반영 여부를 확인해 주세요.</p><button className="btn secondary" onClick={() => { setModalItem({open:false,item:null}); setDeletingFaq(null); onRetry() }}>목록 새로고침</button></div>}
+      {mutationUnknown && (
+        <div role="alert" className="card error-panel">
+          <p>처리 결과를 확인할 수 없어요. 목록을 새로고침해 반영 여부를 확인해 주세요.</p>
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => {
+              setModalItem({ open: false, item: null })
+              setDeletingFaq(null)
+              onRetry()
+            }}
+          >
+            목록 새로고침
+          </button>
+        </div>
+      )}
       <header className="page-head row">
         <div>
           <h1 className="display">자주 묻는 질문 관리</h1>
@@ -406,7 +236,7 @@ export function FaqsView({
         </div>
       )}
 
-      {!loading && error && (
+      {!loading && error != null && (
         <div className="card state" role="alert">
           <p className="state-title">자주 묻는 질문을 불러오지 못했어요.</p>
           <p className="sub">
@@ -523,15 +353,20 @@ export function FaqsView({
           body={
             <div>
               {deleteError && <p role="alert" className="error">{deleteError}</p>}
-              <p><strong>{deletingFaq.question}</strong>
-              <br />
-              질문이 삭제되며 복구할 수 없어요. 사용자 앱에서도 즉시 보이지 않게 돼요.
-            </p></div>
+              <p>
+                <strong>{deletingFaq.question}</strong>
+                <br />
+                질문이 삭제되며 복구할 수 없어요. 사용자 앱에서도 즉시 보이지 않게 돼요.
+              </p>
+            </div>
           }
           confirmLabel="삭제"
           busy={busy}
           confirmDisabled={mutationUnknown}
-          onCancel={() => { setDeletingFaq(null); setDeleteError(null) }}
+          onCancel={() => {
+            setDeletingFaq(null)
+            setDeleteError(null)
+          }}
           onConfirm={handleDeleteConfirm}
         />
       )}
@@ -543,41 +378,16 @@ export function LiveFaqs() {
   const session = useSession()
   const api = useMemo(() => adminEndpoints(session.request), [session])
   const { toast, region } = useToast()
+  const { state, reload, setData } = useLoader((signal) => api.faqs(undefined, signal), [api])
 
-  const [faqs, setFaqs] = useState<FaqItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<unknown | null>(null)
-  const [reloadTick, setReloadTick] = useState(0)
-
-  const reload = useCallback(() => {
-    setReloadTick((t) => t + 1)
-  }, [])
-
-  useEffect(() => {
-    const ctrl = new AbortController()
-    setLoading(true)
-    setError(null)
-    api
-      .faqs(undefined, ctrl.signal)
-      .then((data) => {
-        if (!ctrl.signal.aborted) {
-          setFaqs(data)
-          setLoading(false)
-        }
-      })
-      .catch((err: unknown) => {
-        if (!ctrl.signal.aborted) {
-          setError(err)
-          setLoading(false)
-        }
-      })
-    return () => ctrl.abort()
-  }, [api, reloadTick])
+  const loading = state.status === 'loading'
+  const error = state.status === 'error' ? state.error : null
+  const faqs = state.status === 'ready' ? state.data : []
 
   const handleCreate = async (body: FaqCreateBody) => {
     try {
       const created = await api.createFaq(body)
-      setFaqs((prev) => [...prev, created])
+      setData((prev) => [...prev, created])
       toast('자주 묻는 질문을 추가했어요.')
     } catch (err) {
       if (err instanceof ApiError && err.code === 'INVALID_INPUT') {
@@ -591,7 +401,7 @@ export function LiveFaqs() {
   const handleUpdate = async (id: number, body: FaqUpdateBody) => {
     try {
       const updated = await api.updateFaq(id, body)
-      setFaqs((prev) => prev.map((f) => (f.id === id ? updated : f)))
+      setData((prev) => prev.map((f) => (f.id === id ? updated : f)))
       toast('자주 묻는 질문을 수정했어요.')
     } catch (err) {
       if (err instanceof ApiError && err.code === 'FAQ_NOT_FOUND') {
@@ -607,7 +417,7 @@ export function LiveFaqs() {
   const handleDelete = async (id: number) => {
     try {
       await api.deleteFaq(id)
-      setFaqs((prev) => prev.filter((f) => f.id !== id))
+      setData((prev) => prev.filter((f) => f.id !== id))
       toast('자주 묻는 질문을 삭제했어요.')
     } catch (err) {
       if (err instanceof ApiError && err.code === 'FAQ_NOT_FOUND') {
@@ -623,7 +433,7 @@ export function LiveFaqs() {
   const handleReorder = async (faqIds: number[]) => {
     try {
       const reordered = await api.reorderFaqs(faqIds)
-      setFaqs(reordered)
+      setData(() => reordered)
       toast('질문 순서를 변경했어요.')
     } catch (err) {
       if (err instanceof ApiError && (err.code === 'INVALID_FAQ_ORDER' || err.status === 400)) {
@@ -656,51 +466,33 @@ export function LiveFaqs() {
 
 export function DemoFaqs() {
   const { toast, region } = useToast()
-  const [faqs, setFaqs] = useState<FaqItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<unknown | null>(null)
-  const [reloadTick, setReloadTick] = useState(0)
+  const { state, reload, setData } = useLoader(() => mockApi.listFaqs(), [])
 
-  const reload = useCallback(() => {
-    setReloadTick((t) => t + 1)
-  }, [])
-
-  useEffect(() => {
-    setLoading(true)
-    setError(null)
-    mockApi
-      .listFaqs()
-      .then((data) => {
-        setFaqs(data)
-        setLoading(false)
-      })
-      .catch((err: unknown) => {
-        setError(err)
-        setLoading(false)
-      })
-  }, [reloadTick])
+  const loading = state.status === 'loading'
+  const error = state.status === 'error' ? state.error : null
+  const faqs = state.status === 'ready' ? state.data : []
 
   const handleCreate = async (body: FaqCreateBody) => {
     const created = await mockApi.createFaq(body)
-    setFaqs((prev) => [...prev, created])
+    setData((prev) => [...prev, created])
     toast('자주 묻는 질문을 추가했어요 (데모 모드).')
   }
 
   const handleUpdate = async (id: number, body: FaqUpdateBody) => {
     const updated = await mockApi.updateFaq(id, body)
-    setFaqs((prev) => prev.map((f) => (f.id === id ? updated : f)))
+    setData((prev) => prev.map((f) => (f.id === id ? updated : f)))
     toast('자주 묻는 질문을 수정했어요 (데모 모드).')
   }
 
   const handleDelete = async (id: number) => {
     await mockApi.deleteFaq(id)
-    setFaqs((prev) => prev.filter((f) => f.id !== id))
+    setData((prev) => prev.filter((f) => f.id !== id))
     toast('자주 묻는 질문을 삭제했어요 (데모 모드).')
   }
 
   const handleReorder = async (faqIds: number[]) => {
     const reordered = await mockApi.reorderFaqs(faqIds)
-    setFaqs(reordered)
+    setData(() => reordered)
     toast('질문 순서를 변경했어요 (데모 모드).')
   }
 

@@ -340,10 +340,10 @@ export const mockApi = {
       const q = filters.query.trim().toLowerCase()
       list = list.filter(
         (r) =>
-          r.targetSummary.toLowerCase().includes(q) ||
-          r.ownerName.toLowerCase().includes(q) ||
+          (r.targetSummary ?? '삭제된 대상').toLowerCase().includes(q) ||
+          (r.ownerName ?? '').toLowerCase().includes(q) ||
           r.reporterName.toLowerCase().includes(q) ||
-          r.detail.toLowerCase().includes(q),
+          (r.detail ?? '').toLowerCase().includes(q),
       )
     }
     return structuredClone(list)

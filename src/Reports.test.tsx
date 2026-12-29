@@ -1,11 +1,12 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { callApi, type ReportItem } from './adminApi'
 import { mockApi } from './data'
+import { LiveContext, type LiveCtx } from './Live'
 import { DemoReports, LiveReports, ReportDetailModal, ReportsView } from './Reports'
 import { SessionProvider } from './sessionContext'
-import { FakeServer, json, pageOf } from './testSupport'
+import { deferred, FakeServer, json, pageOf } from './testSupport'
 
 const sampleReports: ReportItem[] = [
   {
@@ -376,12 +377,15 @@ describe('LiveReports integration', () => {
       cancelLogin: vi.fn(),
     }
 
-    const onInvalidate = vi.fn()
+    const invalidate = vi.fn()
+    const liveCtx = { invalidate } as unknown as LiveCtx
 
     render(
       <MemoryRouter>
         <SessionProvider session={fakeSession as any}>
-          <LiveReports onInvalidate={onInvalidate} />
+          <LiveContext.Provider value={liveCtx}>
+            <LiveReports />
+          </LiveContext.Provider>
         </SessionProvider>
       </MemoryRouter>,
     )
@@ -404,7 +408,7 @@ describe('LiveReports integration', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
     expect(screen.getByText('신고 조치를 완료했어요.')).toBeInTheDocument()
-    expect(onInvalidate).toHaveBeenCalledTimes(1)
+    expect(invalidate).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -429,4 +433,230 @@ test('server reports page 2 and status filter remain reachable beyond 50 records
  await user.click(screen.getByRole('tab',{name:/기각/}))
  await waitFor(()=>expect(server.to('GET /api/v1/admin/reports').at(-1)?.query.get('status')).toBe('DISMISSED'))
  expect(server.to('GET /api/v1/admin/reports').at(-1)?.query.get('page')).toBe('0')
+})
+
+describe('safety and contract regressions (#1, #4, #5, #9, #10)', () => {
+  const fakeSession = {
+    getState: () => ({ status: 'authenticated' as const, member: { id: 1, email: 'a@b.c', name: 'admin', role: 'ADMIN' as const } }),
+    subscribe: () => () => {},
+    request: (spec: any) => callApi({ ...spec, token: 'fake' }),
+    login: vi.fn(),
+    logout: vi.fn(),
+    cancelLogin: vi.fn(),
+  }
+
+  const deletedTargetReport: ReportItem = {
+    ...sampleReports[1],
+    id: 91,
+    targetSummary: null,
+    targetVisible: false,
+    ownerId: null,
+    ownerName: null,
+    ownerStatus: null,
+    detail: null,
+  }
+
+  const emptyDetailReport: ReportItem = {
+    ...sampleReports[0],
+    id: 92,
+    targetSummary: '상세 비어 있는 공간',
+    detail: null,
+  }
+
+  test('#1: mixed report list with null detail and deleted target loads, renders fallbacks, and searches safely', async () => {
+    const user = userEvent.setup()
+    const server = new FakeServer().on(
+      'GET /api/v1/admin/reports',
+      json({
+        success: true,
+        data: {
+          content: [sampleReports[0], emptyDetailReport, deletedTargetReport],
+          page: 0,
+          size: 50,
+          totalElements: 3,
+          totalPages: 1,
+          hasNext: false,
+        },
+      }),
+    )
+    server.install()
+
+    render(
+      <MemoryRouter>
+        <SessionProvider session={fakeSession as any}>
+          <LiveReports />
+        </SessionProvider>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('정왕 먹자골목 1층 공실')).toBeInTheDocument()
+    expect(screen.getAllByText('삭제된 대상').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('내용 없음')).toHaveLength(2)
+
+    const searchInput = screen.getByPlaceholderText('신고 내용, 대상 또는 작성자·신고자 검색')
+    await user.type(searchInput, '삭제된 대상')
+    expect(screen.getByText('#45 · 삭제됨')).toBeInTheDocument()
+    expect(screen.queryByText('정왕 먹자골목 1층 공실')).not.toBeInTheDocument()
+  })
+
+  test('#1: deleted target report restricts resolution options to DISMISS only', async () => {
+    const user = userEvent.setup()
+    const onResolve = vi.fn().mockResolvedValue(undefined)
+
+    render(
+      <ReportDetailModal
+        report={deletedTargetReport}
+        busy={false}
+        onClose={vi.fn()}
+        onResolve={onResolve}
+      />,
+    )
+
+    expect(screen.getAllByText('삭제된 대상').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByText('내용 없음')).toBeInTheDocument()
+    expect(screen.getByDisplayValue('DISMISS')).toBeChecked()
+    expect(screen.getByDisplayValue('DISMISS')).toBeEnabled()
+    expect(screen.getByDisplayValue('HIDE')).toBeDisabled()
+    expect(screen.getByDisplayValue('SUSPEND')).toBeDisabled()
+    expect(screen.getByDisplayValue('HIDE_AND_SUSPEND')).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: '조치 확정' }))
+    expect(onResolve).toHaveBeenCalledWith({ action: 'DISMISS', suspendDays: undefined, note: undefined })
+  })
+
+  test('#5: admin note field warns that hiding a space may expose the memo to the provider', () => {
+    render(
+      <ReportDetailModal
+        report={sampleReports[0]}
+        busy={false}
+        onClose={vi.fn()}
+        onResolve={vi.fn()}
+      />,
+    )
+
+    const noteInput = screen.getByLabelText('처리 사유 / 관리자 메모')
+    expect(noteInput).toHaveAccessibleDescription(/공간 제공자에게 보일 수 있어요/)
+    expect(screen.getByText(/내부 참고 내용이나 신고자 정보는 적지 마세요/)).toBeInTheDocument()
+  })
+
+  test('#4: outcomeUnknown on report resolve blocks resubmission in modal and locks view until reloaded', async () => {
+    const user = userEvent.setup()
+    const server = new FakeServer()
+      .on('GET /api/v1/admin/reports', json({
+        success: true,
+        data: { content: [sampleReports[0]], page: 0, size: 50, totalElements: 1, totalPages: 1, hasNext: false },
+      }))
+      .on('GET /api/v1/admin/reports/1', json({ success: true, data: sampleReports[0] }))
+      .on('POST /api/v1/admin/reports/1/resolve', json({ success: false, error: { code: 'INTERNAL_SERVER_ERROR', message: 'boom' } }, 500))
+    server.install()
+
+    render(
+      <MemoryRouter>
+        <SessionProvider session={fakeSession as any}>
+          <LiveReports />
+        </SessionProvider>
+      </MemoryRouter>,
+    )
+
+    await user.click(await screen.findByRole('button', { name: '검토 및 조치' }))
+    const dialog = await screen.findByRole('dialog')
+    const submitBtn = within(dialog).getByRole('button', { name: '조치 확정' })
+    await user.click(submitBtn)
+
+    await waitFor(() => expect(submitBtn).toBeDisabled())
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('중복 처리를 막으려고 다시 보내지 않았어요')
+    expect(server.to('POST /api/v1/admin/reports/1/resolve')).toHaveLength(1)
+    expect(dialog).toHaveFocus()
+
+    await user.click(within(dialog).getByRole('button', { name: '취소' }))
+    expect(screen.getByRole('button', { name: '검토 및 조치' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '목록 새로고침' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '목록 새로고침' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '검토 및 조치' })).toBeEnabled())
+    expect(server.to('POST /api/v1/admin/reports/1/resolve')).toHaveLength(1)
+  })
+
+  test('#9: late retry response is aborted and never overwrites a newly selected tab', async () => {
+    const user = userEvent.setup()
+    const slowRetry = deferred<Response>()
+    let pendingAttempts = 0
+    const server = new FakeServer().on('GET /api/v1/admin/reports', (req) => {
+      const status = req.query.get('status')
+      if (status === 'PENDING') {
+        pendingAttempts++
+        if (pendingAttempts === 1) throw new TypeError('offline')
+        return slowRetry.promise
+      }
+      return json({
+        success: true,
+        data: { content: [sampleReports[4]], page: 0, size: 50, totalElements: 1, totalPages: 1, hasNext: false },
+      })
+    })
+    server.install()
+
+    render(
+      <MemoryRouter>
+        <SessionProvider session={fakeSession as any}>
+          <LiveReports />
+        </SessionProvider>
+      </MemoryRouter>,
+    )
+
+    await user.click(await screen.findByRole('button', { name: '다시 시도' }))
+    const retryCall = server.to('GET /api/v1/admin/reports')[1]
+    expect(retryCall.query.get('status')).toBe('PENDING')
+
+    // Switch tab while retry is still in flight
+    await user.click(screen.getByRole('tab', { name: /기각/ }))
+    expect(await screen.findByText('정왕역 스터디룸 후기 댓글')).toBeInTheDocument()
+    expect(retryCall.signal?.aborted).toBe(true)
+
+    // Late retry resolves after tab switch
+    await act(async () => {
+      slowRetry.resolve(json({
+        success: true,
+        data: { content: [sampleReports[0]], page: 0, size: 50, totalElements: 1, totalPages: 1, hasNext: false },
+      }))
+      await Promise.resolve()
+    })
+
+    expect(screen.getByText('정왕역 스터디룸 후기 댓글')).toBeInTheDocument()
+    expect(screen.queryByText('정왕 먹자골목 1층 공실')).not.toBeInTheDocument()
+  })
+
+  test('#10: closing report detail restores keyboard focus to the exact trigger button after async detail fetch', async () => {
+    const user = userEvent.setup()
+    const detailGate = deferred<ReportItem>()
+    const onOpenReportDetail = vi.fn().mockReturnValue(detailGate.promise)
+
+    render(
+      <MemoryRouter>
+        <ReportsView
+          reports={[sampleReports[0], sampleReports[1]]}
+          loading={false}
+          error={null}
+          onReload={vi.fn()}
+          onResolveReport={vi.fn()}
+          busyId={null}
+          onOpenReportDetail={onOpenReportDetail}
+        />
+      </MemoryRouter>,
+    )
+
+    const buttons = screen.getAllByRole('button', { name: '검토 및 조치' })
+    const secondButton = buttons[1]
+    await user.click(secondButton)
+    expect(secondButton).toHaveFocus()
+
+    await act(async () => {
+      detailGate.resolve(sampleReports[1])
+      await detailGate.promise
+    })
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(secondButton).toHaveFocus()
+  })
 })
